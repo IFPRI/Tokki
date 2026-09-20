@@ -62,6 +62,75 @@ The two `.CUL` files above (`MZCER048.CUL`, `SBGRO048.CUL`) carry this project's
 
 The working directories (`res/result` and the `res/.temp` subdirectories) are created automatically on the first run, so no manual setup is needed here. The program also validates its prerequisites (DSSAT binary, weather directory, input files) at startup and exits with a clear message if any are missing.
 
+## Modelled regions
+
+Tokki runs one region at a time, selected entirely through `config.yml`. A region
+is a country plus a list of states, named in `prep/regions.py`:
+
+| Region | `config.yml.*` | Cells | Scope |
+|---|---|---|---|
+| `cornbelt` | `config.yml.cornbelt` | 15,030 | Core US Corn Belt: IA IL IN OH MO NE MN. ~63% of US maize and ~58% of US soybean area. **This is the default `config.yml`.** |
+| — | `config.yml.conus` | 47,707 | The full CONUS run, the pre-2026-09 scope. Kept for national-scale validation. |
+| `brazil-core` | `config.yml.brazil-core` | 16,095 | Brazil's five largest maize/soybean states: MT PR RS GO MS. |
+
+Three keys carry the region: `tableNameUnitInformation` (which input table),
+`soilFileName` (which `.SOL`), and `directory.weather` (which weather set). The
+soil file's base name **must** match the two-character prefix of every
+`soilProfileId` in the table, because the thread writers derive the per-thread
+copy's filename from that prefix.
+
+To cut a new US region, add it to `prep/regions.py` and run:
+
+```bash
+python3 prep/subset_region.py cornbelt   # -> res/input/unit-information-cornbelt.jsonl
+```
+
+Subsetting is cell-wise and lossless, and weather is one file per cell, so a
+smaller region just reads fewer of the same `.WTH` files — nothing is regenerated.
+The cell-to-state lookup it reads, `res/input/cell-region.csv`, is tracked; rebuild
+it with `prep/assign_region.py` (needs geopandas) only when the cell set changes.
+
+## Brazil
+
+Brazil is modelled with the same code as the US, differing only in data and in
+two things that are genuinely different about the place.
+
+**Second-crop maize.** Most Brazilian maize is *safrinha*, sown after the soybean
+harvest in the same field and the same year. A crop record may therefore carry a
+season digit — `MZ2` is second-crop maize — which keys the planting-date scan,
+days-to-flowering and the area join separately from the main season. DSSAT never
+sees the digit: `Utility.dssatCropCode()` strips it before the CUL filename and
+the fixed-column SNX `CR`/`ID_FIELD` fields. Because the DSSAT summary's `CR`
+column then reads `MZ` for both seasons, the merged output carries an extra
+**`CropSlot`** column that distinguishes them. Aggregate Brazilian maize by
+`CropSlot`, not `CropCode`.
+
+The two seasons are simulated independently, so soil water, nitrogen and residue
+are **not** carried from the soybean crop into the safrinha that follows it.
+
+**Southern-hemisphere seasons.** A season is labelled by its sowing year, and the
+weather must extend one full year beyond the last sowing year or the final
+soybean season has nothing to mature into. Soybean sown October 2020 and the
+safrinha sown February 2021 are one agricultural campaign but are labelled 2020
+and 2021 — downstream aggregation has to pair `MZ2` in year Y with `SB` in Y−1.
+
+Building the Brazilian inputs from scratch:
+
+```bash
+python3 prep/spam_cells.py --iso3 BRA --harvested <spam_dir> --out res/input/spam-cells-bra.csv
+python3 prep/build_brazil_input.py --region brazil-core
+python3 prep/build_sol.py --input res/input/unit-information-brazil-core.jsonl \
+    --prefix BR --country BRA --out res/input/BR.SOL     # needs rasterio
+```
+
+> **Read `res/input/PROVENANCE-brazil.md` before using Brazilian results.** The
+> current crop areas come from MapSPAM **2010**, not 2020 (the 2020 release is
+> behind a Dataverse guestbook form), the management parameters are
+> literature-derived rather than survey-derived as in the US, and the cultivars
+> still carry the US calibration — first-crop maize runs high and tropical
+> soybean runs low. The plumbing is verified; the yield levels are not yet
+> calibrated for Brazil.
+
 ## Selecting cultivars
 
 For maize and soybean, Tokki assigns a single **climate-matched cultivar to each grid cell** rather than running one variety everywhere. The choice is recorded explicitly in each crop record of `unit-information.jsonl`, so the input file documents exactly what was simulated where:
@@ -87,15 +156,24 @@ You can flag as many cultivars as you like; the model runs the cross-product of 
 
 ## Weather data files
 
-Get the weather data for USA covering the maize and soybean grid cells from [here](https://huggingface.co/buckets/feedcomposer/tokki) and extract the subfolder to ./weather directory.
+One `.WTH` file per grid cell, named `{cell5m}.WTH`, under `res/weather/<set>/`
+where `<set>` is `directory.weather` in `config.yml`.
+
+- **USA** (`1995-2025_usa-mzsb-47707`, 47,707 cells) — download from [here](https://huggingface.co/buckets/feedcomposer/tokki) and extract the subfolder into `res/weather/`. The Corn Belt run reads a subset of these same files, so it needs nothing extra.
+- **Brazil** (`1995-2025_bra-mzsb`, 16,095 cells) — generated from NASA POWER by `~/Claude/brazil-weather/gen_weather_bra.py`.
+
+Both are NASA POWER daily. Note POWER serves these variables on **two** grids:
+TMAX/TMIN/RAIN on the 0.5×0.625° MERRA-2 grid and SRAD on a 1° grid. Indexing
+SRAD against the MERRA-2 grid silently drops most of it, so a generator has to
+carry both grids.
 
 ## Input data
 
 The model reads three files from `res/input/` (all tracked in the repository, so a fresh clone runs as-is):
 
 - `unit-information.jsonl` — one JSON object per grid cell, each with a nested list of crops (planting date, fertilizer rates, water supply, planting density, and an optional per-cell `cultivar`; see [Selecting cultivars](#selecting-cultivars)). The base name is set by `tableNameUnitInformation` in `config.yml`.
-- `US.SOL` — DSSAT soil profiles, referenced from each cell by `soilProfileId`.
-- `CO2048.csv` — annual atmospheric CO₂ history.
+- `US.SOL` / `BR.SOL` — DSSAT soil profiles, referenced from each cell by `soilProfileId`. Which file is read is set by `soilFileName` in `config.yml`; its base name must match the two-character `soilProfileId` prefix.
+- `CO2048.csv` — annual atmospheric CO₂ history (1958–2050, global; shared by every region).
 
 `unit-information.jsonl` and `US.SOL` are generated from the wide source CSV and validated against `res/input/unit-information.schema.json`. The generator also stamps each maize/soybean crop with its climate-matched `cultivar` (maize from `res/input/cell-gdd.csv`, soybean from its latitude MG zone). Regenerate them whenever the source data changes:
 
