@@ -35,7 +35,9 @@ REGIONS = {
         "description": (
             "Brazil's five largest maize/soybean states: Mato Grosso, Parana, "
             "Rio Grande do Sul, Goias and Mato Grosso do Sul. Excludes MATOPIBA "
-            "and the Southeast."
+            "and the Southeast. 19,678 cells in MapSPAM 2020 V2r2, holding roughly "
+            "three quarters of Brazilian soybean area and most of the safrinha "
+            "maize crop."
         ),
     },
 }

@@ -71,7 +71,7 @@ is a country plus a list of states, named in `prep/regions.py`:
 |---|---|---|---|
 | `cornbelt` | `config.yml.cornbelt` | 15,030 | Core US Corn Belt: IA IL IN OH MO NE MN. ~63% of US maize and ~58% of US soybean area. **This is the default `config.yml`.** |
 | — | `config.yml.conus` | 47,707 | The full CONUS run, the pre-2026-09 scope. Kept for national-scale validation. |
-| `brazil-core` | `config.yml.brazil-core` | 16,095 | Brazil's five largest maize/soybean states: MT PR RS GO MS. |
+| `brazil-core` | `config.yml.brazil-core` | 19,678 | Brazil's five largest maize/soybean states: MT PR RS GO MS. |
 
 Three keys carry the region: `tableNameUnitInformation` (which input table),
 `soilFileName` (which `.SOL`), and `directory.weather` (which weather set). The
@@ -123,12 +123,13 @@ python3 prep/build_sol.py --input res/input/unit-information-brazil-core.jsonl \
     --prefix BR --country BRA --out res/input/BR.SOL     # needs rasterio
 ```
 
-> **Read `res/input/PROVENANCE-brazil.md` before using Brazilian results.** The
-> current crop areas come from MapSPAM **2010**, not 2020 (the 2020 release is
-> behind a Dataverse guestbook form), the management parameters are
-> literature-derived rather than survey-derived as in the US, and the cultivars
-> still carry the US calibration — first-crop maize runs high and tropical
-> soybean runs low. The plumbing is verified; the yield levels are not yet
+> **Read `res/input/PROVENANCE-brazil.md` before using Brazilian results.** Crop
+> areas are MapSPAM 2020 V2r2 (the US table is V2r0, so the two are not on an
+> identical release), but the management parameters are literature-derived rather
+> than survey-derived as in the US, and the cultivars still carry the US
+> calibration — first-crop maize runs high and tropical soybean runs low, the
+> latter structurally, because the generic `M GROUP` cultivars have no
+> long-juvenile trait. The plumbing is verified; the yield levels are not yet
 > calibrated for Brazil.
 
 ## Selecting cultivars
@@ -160,7 +161,7 @@ One `.WTH` file per grid cell, named `{cell5m}.WTH`, under `res/weather/<set>/`
 where `<set>` is `directory.weather` in `config.yml`.
 
 - **USA** (`1995-2025_usa-mzsb-47707`, 47,707 cells) — download from [here](https://huggingface.co/buckets/feedcomposer/tokki) and extract the subfolder into `res/weather/`. The Corn Belt run reads a subset of these same files, so it needs nothing extra.
-- **Brazil** (`1995-2025_bra-mzsb`, 16,095 cells) — generated from NASA POWER by `~/Claude/brazil-weather/gen_weather_bra.py`.
+- **Brazil** (`1995-2025_bra-mzsb`, 19,678 cells) — generated from NASA POWER by `~/Claude/brazil-weather/gen_weather_bra.py`.
 
 Both are NASA POWER daily. Note POWER serves these variables on **two** grids:
 TMAX/TMIN/RAIN on the 0.5×0.625° MERRA-2 grid and SRAD on a 1° grid. Indexing

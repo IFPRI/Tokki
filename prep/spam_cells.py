@@ -30,6 +30,29 @@ csv.field_size_limit(10_000_000)
 
 CROPS = {"MZ": "maiz", "SB": "soyb"}
 
+# Column names moved between SPAM releases, so every field is resolved by trying a
+# list of candidates rather than hard-coding one release's schema:
+#   2010 V2r0 : cell5m    iso3   name_adm1   maiz_a / maiz_i / maiz_r
+#   2020 V2r2 : grid_code FIPS0  ADM1_NAME   maiz   (bare, in all three T* files)
+# grid_code and cell5m are the same identifier - both are the flat 5-arcmin index
+# row*4320 + col, verified against the x/y centroid the file also carries.
+ID_COLS = ("cell5m", "grid_code")
+ADM1_COLS = ("name_adm1", "ADM1_NAME")
+COUNTRY_COLS = ("iso3", "FIPS0", "ADM0_NAME", "name_cntr")
+
+# A country is named differently in each of those columns, so match against a set.
+COUNTRY_ALIASES = {
+    "BRA": {"BRA", "BR", "BRAZIL"},
+    "USA": {"USA", "US", "UNITED STATES", "UNITED STATES OF AMERICA"},
+}
+
+
+def pick(fieldnames, candidates, label):
+    for c in candidates:
+        if c in fieldnames:
+            return c
+    sys.exit(f"no {label} column found; tried {candidates}, header has {fieldnames[:12]}")
+
 
 def find_file(directory, tech):
     """Locate the {A,H}_{tech} CSV in a SPAM release directory."""
@@ -53,6 +76,10 @@ def resolve_columns(header):
     return out
 
 
+def country_values(iso3):
+    return COUNTRY_ALIASES.get(iso3.upper(), {iso3.upper()})
+
+
 def read_country(path, iso3, cols_wanted=True):
     """Stream one SPAM CSV, yielding rows for `iso3` only.
 
@@ -64,12 +91,28 @@ def read_country(path, iso3, cols_wanted=True):
     with open(path, newline="", encoding="latin-1") as f:
         reader = csv.DictReader(f)
         reader.fieldnames[0] = reader.fieldnames[0].lstrip("\ufeff")
-        cols = resolve_columns(reader.fieldnames)
+        fn = reader.fieldnames
+        cols = resolve_columns(fn)
+        id_col = pick(fn, ID_COLS, "cell id")
+        adm1_col = pick(fn, ADM1_COLS, "ADM1")
+        ctry_cols = [c for c in COUNTRY_COLS if c in fn]
+        if not ctry_cols:
+            sys.exit(f"no country column; tried {COUNTRY_COLS}, header has {fn[:12]}")
+        want = country_values(iso3)
         if cols_wanted:
-            print(f"  {os.path.basename(path)}: using {cols}")
+            print(f"  {os.path.basename(path)}: crops {cols}, id {id_col!r}, "
+                  f"adm1 {adm1_col!r}, country {ctry_cols}")
+        n = 0
         for r in reader:
-            if r.get("iso3") == iso3:
+            if any((r.get(c) or "").strip().upper() in want for c in ctry_cols):
+                # Normalise the release-specific names so callers see one schema.
+                r["cell5m"] = r[id_col]
+                r["adm1"] = (r.get(adm1_col) or "").strip()
+                n += 1
                 yield r, cols
+        if n == 0:
+            sys.exit(f"no rows matched {iso3} (tried {want} against {ctry_cols}) "
+                     f"in {os.path.basename(path)}")
 
 
 def main():
@@ -91,7 +134,7 @@ def main():
             continue
         cells[int(r["cell5m"])] = {
             "x": float(r["x"]), "y": float(r["y"]),
-            "adm1": (r.get("name_adm1") or "").strip(),
+            "adm1": r["adm1"],
             "area": areas,
             "irr": {c: 0.0 for c in CROPS},
             "rain": {c: 0.0 for c in CROPS},

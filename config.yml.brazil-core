@@ -1,8 +1,9 @@
 # Tokki — Brazil core production run
 #
 # Scope: Mato Grosso, Parana, Rio Grande do Sul, Goias and Mato Grosso do Sul —
-# the five largest maize/soybean states. 16,095 grid cells. Region defined in
-# prep/regions.py; rebuild the input table with:
+# the five largest maize/soybean states. 19,678 grid cells, MapSPAM 2020 V2r2:
+# 1.41 Mha first-crop maize, 10.94 Mha safrinha, 28.39 Mha soybean.
+# Region defined in prep/regions.py; rebuild the input table with:
 #     python3 prep/spam_cells.py --iso3 BRA --harvested <spam_dir> \
 #         --out res/input/spam-cells-bra.csv
 #     python3 prep/build_brazil_input.py --region brazil-core
