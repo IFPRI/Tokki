@@ -1,5 +1,18 @@
-tableNameUnitInformation: unit-information
+# Tokki — US Corn Belt production run
+#
+# Scope: the seven core Corn Belt states (IA IL IN OH MO NE MN), 15,030 of the
+# 47,707 CONUS grid cells — ~63% of US maize and ~58% of US soybean area.
+# The region is defined in prep/regions.py; rebuild the input table with:
+#     python3 prep/subset_region.py cornbelt
+#
+# Weather is unchanged: res/weather/1995-2025_usa-mzsb-47707 holds one .WTH per
+# cell5m for all of CONUS, so a regional run simply reads fewer of those files.
+# US.SOL likewise stays whole and is indexed by soilProfileId.
+
+tableNameUnitInformation: unit-information-cornbelt
 countryCode: USA
+soilFileName: US.SOL   # base name must match the soilProfileId prefix (US########)
+
 numberOfThreads: 48    # Keep the maximum number of threads per box at 48
 limitForDebugging: 0
 firstPlantingYear: 1995
@@ -32,12 +45,6 @@ latBandSize: 1          # degrees latitude per band for phenology stratification
 useRecommendedNitrogenFertilizerRateOverride: 1
 useRecordedWaterSupplyOverride: 1
 nitrogenFertilizerRates:
-# - 0
  - 30
-# - 90
-# - 150
 atmosphericCO2:
-# - 350
  - 450
-# - 550
-# - 700

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cgiar.org/tokki/unit-information.schema.json",
   "title": "Tokki unit-information record",
-  "description": "One JSON object per line (JSONL). Each object is one 5-arcmin grid cell and carries a list of crops modelled at that cell. The full DSSAT soil profile is NOT stored here; it lives in US.SOL, referenced by soilProfileId.",
+  "description": "One JSON object per line (JSONL). Each object is one 5-arcmin grid cell and carries a list of crops modelled at that cell. The full DSSAT soil profile is NOT stored here; it lives in the country soil file named by soilFileName in config.yml, referenced by soilProfileId.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -40,8 +40,8 @@
     },
     "soilProfileId": {
       "type": "string",
-      "pattern": "^US[0-9]{8}$",
-      "description": "DSSAT soil profile id (US + zero-padded cell5m); resolved against US.SOL at run time."
+      "pattern": "^[A-Z]{2}[0-9]{8}$",
+      "description": "DSSAT soil profile id (2-letter country prefix + zero-padded cell5m, e.g. US02126127 or BO04812345). The prefix must match the base name of the soil file set by soilFileName in config.yml, because the thread writers derive the per-thread copy's filename from it. Resolved against that soil file at run time."
     },
     "soilRootingDepth": {
       "type": "integer",
@@ -68,8 +68,8 @@
         "properties": {
           "code": {
             "type": "string",
-            "enum": ["MZ", "SB", "WH", "BA", "SG", "RI", "FB", "CH", "TF"],
-            "description": "DSSAT crop code. Extend this list when adding a crop the model supports."
+            "enum": ["MZ", "MZ2", "SB", "WH", "BA", "SG", "RI", "FB", "CH", "TF"],
+            "description": "Crop-slot code: the DSSAT two-character crop code, optionally followed by a season digit when the same crop is grown twice in one cell in one year. MZ2 is second-season (safrinha) maize, sown after the soybean harvest. The season digit keeps the two seasons separate in every Tokki key (planting dates, days-to-flowering, area join) and is stripped before the code reaches DSSAT. A cell must not list the same slot code twice. Extend this list when adding a crop the model supports."
           },
           "plantingDate": {
             "type": "integer",

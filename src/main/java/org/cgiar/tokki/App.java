@@ -55,6 +55,7 @@ public class App
     static String dataDaysToFlowering;
     static int numberOfThreads = 4;    // per box
     static String countryCode = "ETH";
+    static String soilFileName = "US.SOL";
     static int limitForDebugging = 1;
     static int firstPlantingYear = 2021;
     static int numberOfYears = 5;
@@ -102,6 +103,7 @@ public class App
             TokkiConfig cfg = ConfigLoader.load("." + d + "config.yml", d);
             tableNameUnitInformation = cfg.tableNameUnitInformation();
             countryCode = cfg.countryCode();
+            soilFileName = cfg.soilFileName();
             numberOfThreads = cfg.numberOfThreads();
             limitForDebugging = cfg.limitForDebugging();
             firstPlantingYear = cfg.firstPlantingYear();
@@ -152,6 +154,7 @@ public class App
             // Showing some parameter values
             System.out.println("> OS: "+Utility.OS.toUpperCase());
             System.out.println("> ISO3: "+countryCode);
+            System.out.println("> Soil file: "+soilFileName);
             System.out.println("> Number of threads: "+numberOfThreads);
             System.out.println("> Limit: "+limitForDebugging);
             System.out.println("> Weather data: "+directoryWeather);
@@ -226,7 +229,7 @@ public class App
         TreeMap<Integer, Integer> co2History = Utility.getCO2History(directoryInput);   
 
         // Get unit information
-        Object[] unitInfo = Utility.getUnitInfo(tableNameUnitInformation, directoryInput, limitForDebugging);
+        Object[] unitInfo = Utility.getUnitInfo(tableNameUnitInformation, directoryInput, soilFileName, limitForDebugging);
         int numberOfUnits = unitInfo.length;
         System.out.println("> Number of units to run: "+numberOfUnits);
         if (numberOfUnits == 0)
@@ -336,6 +339,9 @@ public class App
 
             // Column index of the DSSAT crop code ("CR") in the summary header;
             // identical across all summary files, resolved once from the first one.
+            // Only a fallback for the area join now: CR carries the bare DSSAT code, so
+            // it cannot separate two seasons of one crop (MZ vs MZ2). The slot code is
+            // read from the "_K" field of the file name instead.
             int crIndex = -1;
 
             // Write
@@ -350,8 +356,14 @@ public class App
                     String header;
                     for (String outputFileName: outputFileNames)
                     {
-                        // unitId encoded in the file name: "U{unitId}_C{cell5m}_..."
+                        // unitId and crop slot encoded in the file name:
+                        // "U{unitId}_K{cropSlot}_C{cell5m}_..." (the _K field is absent in
+                        // outputs written before slots existed; fall back to CR for those).
                         int unitId = Integer.parseInt(outputFileName.substring(1, outputFileName.indexOf('_')));
+                        String cropSlot = "";
+                        int kPos = outputFileName.indexOf("_K");
+                        int cPos = kPos < 0 ? -1 : outputFileName.indexOf("_C", kPos);
+                        if (cPos > kPos) cropSlot = outputFileName.substring(kPos + 2, cPos);
 
                         try (BufferedReader reader = new BufferedReader(new FileReader(directoryOutput+outputFileName)))
                         {
@@ -379,7 +391,7 @@ public class App
                                     }
                                 }
                                 header = String.join(",", headerCols);
-                                writer.append(header).append(",Area_ha").append(nr);
+                                writer.append(header).append(",CropSlot,Area_ha").append(nr);
                                 firstFile = false;
                             }
 
@@ -391,16 +403,18 @@ public class App
                                 {
                                     // Join the unit's area (ha) as a weight for downstream aggregation.
                                     String cropCode = (crIndex >= 0 && crIndex < cols.length) ? cols[crIndex].trim() : "";
-                                    Double area = areaByKey.get(unitId + "_" + cropCode);
+                                    String slot = cropSlot.isEmpty() ? cropCode : cropSlot;
+                                    Double area = areaByKey.get(unitId + "_" + slot);
                                     if (area == null)
-                                        System.err.println("> Merge: no area for unitId " + unitId + " crop " + cropCode + " (" + outputFileName + ")");
+                                        System.err.println("> Merge: no area for unitId " + unitId + " crop " + slot + " (" + outputFileName + ")");
 
                                     // DSSAT summary rows carry a trailing comma (an empty field after the
                                     // last column) that the header lacks; drop it so Area_ha stays aligned.
                                     String outLine = line.replace("|", ",");
                                     if (outLine.endsWith(","))
                                         outLine = outLine.substring(0, outLine.length() - 1);
-                                    writer.append(outLine).append(",").append(area == null ? "" : String.valueOf(area)).append(nr);
+                                    writer.append(outLine).append(",").append(slot)
+                                          .append(",").append(area == null ? "" : String.valueOf(area)).append(nr);
                                 }
                             }
                         }
@@ -454,7 +468,7 @@ public class App
         if (!new File(inputTable).isFile())
             problems.add("Unit-information table not found: " + inputTable);
 
-        String soilFile = directoryInput + "US.SOL";
+        String soilFile = directoryInput + soilFileName;
         if (!new File(soilFile).isFile())
             problems.add("Soil profile file not found: " + soilFile);
 

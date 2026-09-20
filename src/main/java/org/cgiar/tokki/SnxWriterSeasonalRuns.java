@@ -57,7 +57,9 @@ public class SnxWriterSeasonalRuns
         double y = (double)o[3];
 
         // Cultivar code
-        String cropCode = ((String)cultivarOption[1]);
+        // The unit carries a crop-slot code (MZ2 = safrinha); DSSAT takes the bare
+        // two-character crop code in the fixed-column CR and ID_FIELD fields below.
+        String cropCode = Utility.dssatCropCode((String)cultivarOption[1]);
 
         // Boolean switches
         boolean isRice = cropCode.equals("RI");
@@ -77,7 +79,7 @@ public class SnxWriterSeasonalRuns
         if (residueHarvestPct<100 || isWheat) mh = "1";
 
         // Fields
-        String idField = cultivarOption[1]+(String)cultivarOption[2];
+        String idField = cropCode+(String)cultivarOption[2];
         String snxSectionFieldLevel1 = "\n*FIELDS\n@L ID_FIELD WSTA....  FLSA  FLOB  FLDT  FLDD  FLDS  FLST SLTX  SLDP  ID_SOIL    FLNAME\n";
         String snxSectionFieldLevel2 = "@L ...........XCRD ...........YCRD .....ELEV .............AREA .SLEN .FLWR .SLAS FLHST FHDUR\n";
 
@@ -348,7 +350,7 @@ $BATCH(SEQUENCE)
                 snxSectionTreatments +
                 "\n*CULTIVARS\n" +
                 "@C CR INGENO CNAME\n" +
-                " 1 "+cultivarOption[1]+" "+cultivarOption[2]+" "+cultivarOption[3]+"\n" +
+                " 1 "+cropCode+" "+cultivarOption[2]+" "+cultivarOption[3]+"\n" +
                 snxSectionFieldLevel1 +
                 snxSectionFieldLevel2 +
                 snxSectionInitialConditions +

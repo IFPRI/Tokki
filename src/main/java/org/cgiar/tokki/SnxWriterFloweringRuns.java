@@ -23,7 +23,8 @@ public class SnxWriterFloweringRuns
         int soilRootingDepth = (Integer)o[6];
 
         // Cultivar code
-        String cropCode = (String)cultivarOption[1];
+        // Slot code (e.g. MZ2) -> DSSAT two-character crop code for the CR field.
+        String cropCode = Utility.dssatCropCode((String)cultivarOption[1]);
         String cultivarCode = (String)cultivarOption[2];
 
         // YY — two-digit year for this simulation year
@@ -126,7 +127,7 @@ public class SnxWriterFloweringRuns
 """.formatted(
                 threadID,
                 snxSectionTreatments,
-                cultivarOption[1], cultivarOption[2], cultivarOption[3],
+                cropCode, cultivarOption[2], cultivarOption[3],
                 snxSectionFields,
                 snxSectionInitialConditions,
                 snxSectionPlantingDetails,

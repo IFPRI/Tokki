@@ -155,7 +155,7 @@ public class Utility
         String modelNameVersion = getModelNameVersion(cropCode);
         try
         {
-            File file = new File(App.directorySource + cropCode + modelNameVersion + ".CUL");
+            File file = new File(App.directorySource + dssatCropCode(cropCode) + modelNameVersion + ".CUL");
             try (Scanner sc = new Scanner(file))
             {
                 while(sc.hasNextLine())
@@ -207,7 +207,8 @@ public class Utility
     /** Crops whose cultivar is picked by latitude instead of cross-producted. */
     private static boolean hasLatitudeZone(String cropCode)
     {
-        return cropCode.equals("SB") || cropCode.equals("MZ");
+        String dssat = dssatCropCode(cropCode);
+        return "SB".equals(dssat) || "MZ".equals(dssat);
     }
 
     /** Cultivars to run at one cell: a single latitude-matched entry for zone crops,
@@ -255,7 +256,7 @@ public class Utility
 
         TreeMap<Double, String> map = new TreeMap<>();
         String modelNameVersion = getModelNameVersion(cropCode);
-        File file = new File(App.directorySource + cropCode + modelNameVersion + ".CUL");
+        File file = new File(App.directorySource + dssatCropCode(cropCode) + modelNameVersion + ".CUL");
         try (Scanner sc = new Scanner(file))
         {
             while (sc.hasNextLine())
@@ -281,6 +282,7 @@ public class Utility
     // the generic maturity cultivars we assign by latitude.
     private static Double maturityIndex(String cropCode, String name)
     {
+        cropCode = dssatCropCode(cropCode);
         if (cropCode.equals("SB"))
         {
             // "M GROUP 000" | "M GROUP 00" | "M GROUP 0" | "M GROUP 1" .. "M GROUP 10"
@@ -329,6 +331,7 @@ public class Utility
     // Latitude -> maturity target; both crops shorten toward the poles.
     private static double maturityTarget(String cropCode, double absLat)
     {
+        cropCode = dssatCropCode(cropCode);
         if (cropCode.equals("SB"))
         {
             // Soybean MG tracks latitude (photoperiod), anchored to published
@@ -348,11 +351,28 @@ public class Utility
         return 3.0;                        // core/southern belt -> LONG
     }
 
+    /** Map an input crop-slot code to the two-character crop code DSSAT understands.
+     *
+     *  A cell can carry the same crop in more than one season — Brazil's safrinha is
+     *  maize sown after the soybean harvest — and those seasons must stay separate in
+     *  every Tokki-side key (planting dates, days-to-flowering, area join), so the input
+     *  file distinguishes them with a trailing season digit: MZ = main season, MZ2 = the
+     *  second crop. DSSAT knows nothing of that distinction and its SNX/CUL fields are
+     *  fixed-column two-character, so the digit is stripped at every DSSAT boundary:
+     *  the CUL filename, the model name, and the SNX CR / ID_FIELD fields.
+     */
+    public static String dssatCropCode(String cropCode)
+    {
+        if (cropCode != null && cropCode.length() == 3 && Character.isDigit(cropCode.charAt(2)))
+            return cropCode.substring(0, 2);
+        return cropCode;
+    }
+
     // Look-up table for the model and version number
     public static String getModelNameVersion(String cropCode)
     {
         String version = "048";
-        String model = switch (cropCode != null ? cropCode : "") 
+        String model = switch (dssatCropCode(cropCode) != null ? dssatCropCode(cropCode) : "") 
         {
             case "BA", "MZ", "SG", "WH" -> "CER";
             case "SB", "FB", "CH" -> "GRO";
@@ -368,6 +388,12 @@ public class Utility
     {
         return switch (cropCode != null ? cropCode : "") {
             case "MZ", "SB"      -> new int[] { 10, 25, 10, 7, 30 };
+            // Second-season (safrinha) maize. Sowing is bounded by the preceding
+            // soybean harvest and by the retreat of the rains, not by onset, so the
+            // window is tighter (+/-20 d) and the onset rainfall trigger lower than
+            // for the main season. Both are first-pass values to calibrate against
+            // CONAB/ZARC sowing windows once Brazilian data are in.
+            case "MZ2"           -> new int[] { 10, 20, 10, 7, 20 };
             case "SG"            -> new int[] { 12, 20, 10, 7, 30 };
             case "WH", "BA"      -> new int[] {  0, 20, 10, 10, 30 };
             case "RI"            -> new int[] { 15, 30, 10, 5, 30 };
@@ -447,7 +473,7 @@ public class Utility
         }
     }    
 
-    // Parse US.SOL into a map of soilProfileId -> full DSSAT profile text.
+    // Parse the country soil file into a map of soilProfileId -> full DSSAT profile text.
     // Profiles are blank-line-separated blocks; each begins with "*<id> ...".
     static Map<String, String> loadSoilProfiles(String path)
     {
@@ -507,18 +533,18 @@ public class Utility
     }
 
     // List of Unit IDs — read from the JSONL table (one cell per line, crops
-    // nested) and resolve each cell's soil profile from US.SOL by soilProfileId.
+    // nested) and resolve each cell's soil profile from the country soil file by soilProfileId.
     // Each returned Object[16] is one (cell, crop, cultivar) unit; the positional
     // layout is unchanged from the previous CSV reader so downstream code is intact.
     @SuppressWarnings("unchecked")
-    public static Object[] getUnitInfo(String tableName, String directoryInput, int limitForDebugging)
+    public static Object[] getUnitInfo(String tableName, String directoryInput, String soilFileName, int limitForDebugging)
     {
         int counter = 0;
         int skippedInvalid = 0;
         List<Object[]> unitInfo = Lists.newArrayList();
 
-        // Soil profiles now live in a separate US.SOL, keyed by soilProfileId.
-        Map<String, String> soilProfiles = loadSoilProfiles(directoryInput + "US.SOL");
+        // Soil profiles live in a separate country soil file, keyed by soilProfileId.
+        Map<String, String> soilProfiles = loadSoilProfiles(directoryInput + soilFileName);
 
         // Validate each record against the JSON Schema so the running model
         // rejects exactly what the converter would (single source of truth).
@@ -580,7 +606,7 @@ public class Utility
                     if (soilProfile == null)
                     {
                         System.err.println("> getUnitInfo: skipping UnitID " + unitId + " (CELL5M " + cell5m
-                                + "): soil profile " + soilProfileId + " not found in US.SOL");
+                                + "): soil profile " + soilProfileId + " not found in " + soilFileName);
                         continue;
                     }
 

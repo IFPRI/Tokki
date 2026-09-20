@@ -1,0 +1,47 @@
+# Tokki - full CONUS run (all 47,707 grid cells, the pre-2026-09 production scope).
+# Kept for reference and for national-scale validation; the default config.yml now
+# runs the Corn Belt subset (config.yml.cornbelt). See prep/regions.py.
+
+tableNameUnitInformation: unit-information
+countryCode: USA
+numberOfThreads: 48    # Keep the maximum number of threads per box at 48
+limitForDebugging: 0
+firstPlantingYear: 1995
+numberOfYears: 31
+directory:
+  weather: 1995-2025_usa-mzsb-47707
+  working: res
+  source: .csm
+  temp: .temp
+  input: input
+  threads: threads
+  result: result
+  summary: summary
+  flowering: flowering
+  plantingDates: planting
+  errors: error
+scenarioCombinations: 0
+scenarioSwitch:
+  waterManagement: 1
+  fertilizer: 1
+  manure: 0
+  residue: 0
+  plantingWindow: 0
+  plantingDensity: 0
+  CO2fertilization: 0
+plantingDateOptions:
+  useFixedPlantingDate: 0
+  fixedPlantingDate: 135
+latBandSize: 1          # degrees latitude per band for phenology stratification
+useRecommendedNitrogenFertilizerRateOverride: 1
+useRecordedWaterSupplyOverride: 1
+nitrogenFertilizerRates:
+# - 0
+ - 30
+# - 90
+# - 150
+atmosphericCO2:
+# - 350
+ - 450
+# - 550
+# - 700

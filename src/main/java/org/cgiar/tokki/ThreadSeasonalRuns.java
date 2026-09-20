@@ -230,7 +230,9 @@ public class ThreadSeasonalRuns implements Callable<Integer>
                 System.err.println("> Seasonal: Failed to write soil file " + soilFile + " (" + e + ")");
             }
 
-            // Cultivar code
+            // Crop-slot code as given in the input record (MZ, SB, MZ2 = safrinha).
+            // Kept unmapped here: it labels the output file so the merge can tell two
+            // seasons of the same crop apart, which the DSSAT summary's CR column cannot.
             String cropCode = ((String)cultivarOption[1]);
             String cultivarCode = ((String)cultivarOption[2]);
 
@@ -391,7 +393,7 @@ public class ThreadSeasonalRuns implements Callable<Integer>
                             if (exitCode == 0)
                             {
                                 File outputSource = new File(App.directoryThreads + "T" + threadID + App.d + "summary.csv");
-                                File outputDestination = new File(App.directoryOutput + "U" + unitId + "_C" + cell5m + "_Y" + simYear + "_S" + s + "_" + runLabelYear + ".csv");
+                                File outputDestination = new File(App.directoryOutput + "U" + unitId + "_K" + cropCode + "_C" + cell5m + "_Y" + simYear + "_S" + s + "_" + runLabelYear + ".csv");
                                 outputDestination.setReadable(true, false);
                                 outputDestination.setExecutable(true, false);
                                 outputDestination.setWritable(true, false);
