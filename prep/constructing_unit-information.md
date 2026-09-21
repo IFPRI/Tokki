@@ -1,5 +1,14 @@
 # DSSAT Maize & Soybean Grid Input Table — Column Documentation
 
+> **Superseded in part (2026-09-20).** This documents the original build, on
+> MapSPAM 2020 **V2r0**, of the 47,707-cell CONUS table. The table has since been
+> re-based onto MapSPAM **V2r2** (46,871 cells) — the cell set, `Areas` and
+> `WaterSupply` now come from V2r2, and newly-included cells were filled by
+> neighbour/state lookups rather than by re-running the stages below. Everything
+> else here still describes how the non-SPAM columns were derived. See
+> `res/input/PROVENANCE-usa.md`.
+
+
 **File:** `maiz_soyb_25ha_long_soil_depth_plant_nass_nfert_irr_dens_nrec.csv`  
 **Scope:** Continental USA, 5 arc-minute grid cells with ≥ 25 ha harvested area for maize and/or soybean  
 **Rows:** 47,707 (crop × cell combinations)  

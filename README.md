@@ -69,8 +69,8 @@ is a country plus a list of states, named in `prep/regions.py`:
 
 | Region | `config.yml.*` | Cells | Scope |
 |---|---|---|---|
-| `cornbelt` | `config.yml.cornbelt` | 15,030 | Core US Corn Belt: IA IL IN OH MO NE MN. ~63% of US maize and ~58% of US soybean area. **This is the default `config.yml`.** |
-| — | `config.yml.conus` | 47,707 | The full CONUS run, the pre-2026-09 scope. Kept for national-scale validation. |
+| `cornbelt` | `config.yml.cornbelt` | 14,954 | Core US Corn Belt: IA IL IN OH MO NE MN. 63.5% of US maize and 58.6% of US soybean area. **This is the default `config.yml`.** |
+| — | `config.yml.conus` | 46,871 | The full CONUS run. Kept for national-scale validation. |
 | `brazil-core` | `config.yml.brazil-core` | 19,678 | Brazil's five largest maize/soybean states: MT PR RS GO MS. |
 
 Three keys carry the region: `tableNameUnitInformation` (which input table),
@@ -123,13 +123,12 @@ python3 prep/build_sol.py --input res/input/unit-information-brazil-core.jsonl \
     --prefix BR --country BRA --out res/input/BR.SOL     # needs rasterio
 ```
 
-> **Read `res/input/PROVENANCE-brazil.md` before using Brazilian results.** Crop
-> areas are MapSPAM 2020 V2r2 (the US table is V2r0, so the two are not on an
-> identical release), but the management parameters are literature-derived rather
-> than survey-derived as in the US, and the cultivars still carry the US
-> calibration — first-crop maize runs high and tropical soybean runs low, the
-> latter structurally, because the generic `M GROUP` cultivars have no
-> long-juvenile trait. The plumbing is verified; the yield levels are not yet
+> **Read `res/input/PROVENANCE-brazil.md` before using Brazilian results.** Both
+> regions are now on MapSPAM 2020 V2r2, but Brazil's management parameters are
+> literature-derived rather than survey-derived as in the US, and the cultivars
+> still carry the US calibration — first-crop maize runs high and tropical soybean
+> runs low, the latter structurally, because the generic `M GROUP` cultivars have
+> no long-juvenile trait. The plumbing is verified; the yield levels are not yet
 > calibrated for Brazil.
 
 ## Selecting cultivars
@@ -160,7 +159,7 @@ You can flag as many cultivars as you like; the model runs the cross-product of 
 One `.WTH` file per grid cell, named `{cell5m}.WTH`, under `res/weather/<set>/`
 where `<set>` is `directory.weather` in `config.yml`.
 
-- **USA** (`1995-2025_usa-mzsb-47707`, 47,707 cells) — download from [here](https://huggingface.co/buckets/feedcomposer/tokki) and extract the subfolder into `res/weather/`. The Corn Belt run reads a subset of these same files, so it needs nothing extra.
+- **USA** (`1995-2025_usa-mzsb`, 51,473 files for 46,871 modelled cells — a superset, see `res/input/PROVENANCE-usa.md`) — download from [here](https://huggingface.co/buckets/feedcomposer/tokki) and extract the subfolder into `res/weather/`. The Corn Belt run reads a subset of these same files, so it needs nothing extra.
 - **Brazil** (`1995-2025_bra-mzsb`, 19,678 cells) — generated from NASA POWER by `~/Claude/brazil-weather/gen_weather_bra.py`.
 
 Both are NASA POWER daily. Note POWER serves these variables on **two** grids:
@@ -176,7 +175,7 @@ The model reads three files from `res/input/` (all tracked in the repository, so
 - `US.SOL` / `BR.SOL` — DSSAT soil profiles, referenced from each cell by `soilProfileId`. Which file is read is set by `soilFileName` in `config.yml`; its base name must match the two-character `soilProfileId` prefix.
 - `CO2048.csv` — annual atmospheric CO₂ history (1958–2050, global; shared by every region).
 
-`unit-information.jsonl` and `US.SOL` are generated from the wide source CSV and validated against `res/input/unit-information.schema.json`. The generator also stamps each maize/soybean crop with its climate-matched `cultivar` (maize from `res/input/cell-gdd.csv`, soybean from its latitude MG zone). Regenerate them whenever the source data changes:
+`unit-information.jsonl` was re-based onto MapSPAM 2020 V2r2 in September 2026 — see `res/input/PROVENANCE-usa.md` for what changed and how newly-included cells were filled. It is validated against `res/input/unit-information.schema.json`. The generator also stamps each maize/soybean crop with its climate-matched `cultivar` (maize from `res/input/cell-gdd.csv`, soybean from its latitude MG zone). Regenerate them whenever the source data changes:
 
 ```bash
 python3 prep/csv_to_jsonl.py   # source CSV -> unit-information.jsonl + US.SOL (schema-validated, cultivars stamped)

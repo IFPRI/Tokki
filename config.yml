@@ -5,7 +5,7 @@
 # The region is defined in prep/regions.py; rebuild the input table with:
 #     python3 prep/subset_region.py cornbelt
 #
-# Weather is unchanged: res/weather/1995-2025_usa-mzsb-47707 holds one .WTH per
+# Weather is unchanged: res/weather/1995-2025_usa-mzsb holds one .WTH per
 # cell5m for all of CONUS, so a regional run simply reads fewer of those files.
 # US.SOL likewise stays whole and is indexed by soilProfileId.
 
@@ -18,7 +18,7 @@ limitForDebugging: 0
 firstPlantingYear: 1995
 numberOfYears: 31
 directory:
-  weather: 1995-2025_usa-mzsb-47707
+  weather: 1995-2025_usa-mzsb
   working: res
   source: .csm
   temp: .temp

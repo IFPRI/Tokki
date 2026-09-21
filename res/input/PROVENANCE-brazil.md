@@ -31,12 +31,10 @@ water (two on Lagoa Mirim in RS, one on the Paraná river). The JSONL, `BR.SOL`,
 
 ## SPAM release note
 
-Brazil is built from SPAM 2020 **V2r2**; the US table was built from SPAM 2020
-**V2r0**. Among other changes V2r2 "updated the share of farming systems in the
-United States", so the two regions are not on an identical release and the US
-irrigated/rainfed split in particular would shift if it were rebuilt. Regenerating
-the US table from V2r2 is a deliberate decision that has not been taken, because
-it would move the validated US baseline mid-project.
+Both regions are now on SPAM 2020 **V2r2**. The US table was re-based from V2r0 on
+2026-09-20 — see `PROVENANCE-usa.md`. The US irrigated/rainfed split moved
+noticeably in that update (about 14% of maize cells changed regime), so US results
+produced before that date are not comparable with results produced after it.
 
 ## Known gaps, in rough order of how much they matter
 

@@ -20,8 +20,9 @@ REGIONS = {
         "description": (
             "Core US Corn Belt. The seven states that make up the Corn Belt on the "
             "narrowest common delineation: the four 'I' states plus Missouri, "
-            "Nebraska and Minnesota. Holds ~63% of US maize and ~58% of US soybean "
-            "area in MapSPAM 2020, in ~31% of the CONUS grid cells."
+            "Nebraska and Minnesota. 14,954 cells in MapSPAM 2020 V2r2, holding "
+            "63.5% of US maize and 58.6% of US soybean area in ~32% of the CONUS "
+            "grid cells."
         ),
     },
     # ---------------------------------------------------------------- Brazil --
