@@ -1,4 +1,5 @@
-# Full CONUS run (all 46,871 grid cells, MapSPAM 2020 V2r2).
+# Full CONUS run (all 46,867 grid cells, MapSPAM 2020 V2r2; 4 cells without solar
+# radiation excluded, see countries/usa/excluded-cells.csv).
 # Kept for reference and for national-scale validation.
 extends: ../country.yml
 

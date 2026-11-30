@@ -109,6 +109,15 @@ def main():
     spam = {}
     for r in csv.DictReader(open(args.spam, newline="")):
         spam[int(r["cell5m"])] = r
+    # Cells excluded on purpose (e.g. no usable weather) stay out on every rebuild.
+    excluded_path = paths.country_dir("usa") / "excluded-cells.csv"
+    excluded = {int(r["cell5m"]) for r in csv.DictReader(open(excluded_path, newline=""))} \
+        if excluded_path.is_file() else set()
+    dropped = [c for c in spam if c in excluded]
+    for c in dropped:
+        del spam[c]
+    if dropped:
+        print(f"excluded {len(dropped)} cells listed in {excluded_path}")
     old = {}
     for line in open(args.old):
         line = line.strip()

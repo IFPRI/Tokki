@@ -86,3 +86,15 @@ anything) holds 51,473 files — a superset. Weather for the 4,602 dropped cells
 kept rather than deleted, so a future release that re-includes them needs no refetch.
 
 `US.SOL` likewise still holds all 51,473 profiles, including dropped cells.
+
+## 2026-11-30: four cells removed
+
+Cells 3318749, 3318750, 3318751 and 3323070 (Cameron County, south Texas) had NASA POWER solar
+radiation missing on every day of `1995-2025_usa-mzsb`: the generator that built the set
+anchored SRAD request tiles on the temperature grid, so their 1° SRAD grid point (25.5°N) fell
+outside every tile. They were removed from `unit-information.jsonl` (46,871 → 46,867 cells;
+1,162 ha rainfed maize, no soybean) and their `.WTH` files from the weather set (51,473 →
+51,469). They are listed in `countries/usa/excluded-cells.csv`. `spam-cells-usa.csv`,
+`new-us-cells.csv`, `cell-gdd.csv` and `cell-region.csv` still contain them, as source and
+lookup records. No Corn Belt cell is affected. The 1,923 cells with a single missing SRAD day
+were kept.

@@ -1,12 +1,12 @@
 # USA
 
-Maize (`MZ`) and soybean (`SB`) on the MapSPAM 2020 V2r2 cell set (46,871 CONUS cells), with
+Maize (`MZ`) and soybean (`SB`) on the MapSPAM 2020 V2r2 cell set (46,867 CONUS cells), with
 management from USDA NASS, SSURGO and GAEZ. Calibrated against NASS county yields.
 
 | Config | Cells | Scope |
 |---|---|---|
 | `configs/cornbelt.yml` | 14,954 | Core Corn Belt (IA IL IN OH MO NE MN): 63.5% of US maize, 58.6% of soybean area. **Default production run.** |
-| `configs/conus.yml` | 46,871 | Full CONUS, kept for national-scale validation |
+| `configs/conus.yml` | 46,867 | Full CONUS, kept for national-scale validation |
 | `configs/smoke.yml`, `smoke-slot.yml` | 5 / 3 | Smoke tests (`tests/run_smoke.sh`) |
 
 Read [PROVENANCE.md](PROVENANCE.md) for what the September 2026 MapSPAM 2020 re-base changed,
@@ -23,7 +23,7 @@ every input column.
 - `inputs/cell-region.csv`: cell → state lookup used for region subsetting.
 - `inputs/spam-cells-usa.csv`, `new-us-cells.csv`: MapSPAM extraction and the cells added by
   the 2020 re-base.
-- `weather/1995-2025_usa-mzsb/`: NASA POWER daily, 51,473 files (a superset of the modelled cells).
+- `weather/1995-2025_usa-mzsb/`: NASA POWER daily, 51,469 files (a superset of the modelled cells).
 - `raw/geo/`: Census county boundaries (`cb_2024_us_county_500k`).
 
 ## Rebuilding inputs
@@ -68,11 +68,13 @@ Legacy analysis outputs (v2–v7, national) are in `runs/usa/legacy/`.
 
 ## Known data issues (2026-11-30)
 
-- **4 south-Texas cells have no solar radiation** in `1995-2025_usa-mzsb` (3323070, 3318749,
-  3318750, 3318751): SRAD = -99 on every day. The old generator anchored SRAD tiles on the
-  temperature grid, so their 1° SRAD point (25.5°N) fell outside every tile. `tokki.weather.power`
-  fixes this. Regenerating these 4 files gives full SRAD and identical TMAX/TMIN/RAIN. Not yet
-  applied, because it changes the published weather set.
+- **4 south-Texas cells removed (2026-11-30)**: 3318749, 3318750, 3318751, 3323070 had
+  SRAD = -99 on every day of the weather set. The old generator anchored SRAD tiles on the
+  temperature grid, so their 1° SRAD point (25.5°N) fell outside every tile. They are listed in
+  `excluded-cells.csv`, which `prep/update_us_input.py` honours on rebuilds. Their weather files
+  were taken out of `1995-2025_usa-mzsb` (now 51,469 files). Impact: 1,162 ha of rainfed maize
+  in the CONUS table, none in the Corn Belt. `tokki.weather.power` can regenerate them with
+  full SRAD if they are wanted back.
 - About 1,900 cells have a few genuine POWER gap days written as -99. `--fill-gaps N`
   interpolates them; it is off by default to keep files identical to the published set.
 - The 3,766 cells added in the 2026 re-base carry a header elevation copied from their donor
