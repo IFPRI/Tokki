@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Give newly-included US cells a soil profile, copied from their nearest neighbour.
 
-    python3 prep/extend_us_sol.py --new res/input/new-us-cells.csv
+    python countries/usa/prep/extend_us_sol.py --new data/usa/inputs/new-us-cells.csv
 
 WHY A COPY AND NOT A FRESH BUILD
 --------------------------------
-`res/input/US.SOL` was built from ISRIC SoilGrids v2 some time ago, and rebuilding
+`data/usa/inputs/US.SOL` was built from ISRIC SoilGrids v2 some time ago, and rebuilding
 the same cells from SoilGrids today does not reproduce it: over a 300-cell sample
 the textures correlate only about 0.6, with current SoilGrids running ~4 points
 higher in clay and ~8 points lower in sand. (The pedotransfer is not the cause --
@@ -25,7 +25,7 @@ have a donor within 20 km and 91% within 50 km, but a thin tail reaches ~200 km.
 Only 0.03% of modelled crop area sits in cells with a donor beyond 50 km.
 
 If the whole library is ever rebuilt from current SoilGrids, rebuild ALL of it
-(prep/build_sol.py --prefix US) rather than patching, and re-validate the US yield
+(tokki/soil/build_sol.py --prefix US) rather than patching, and re-validate the US yield
 baseline afterwards -- the soil change is large enough to move it.
 """
 import argparse
@@ -33,7 +33,9 @@ import csv
 import os
 import sys
 
-INPUT_DIR = "res/input"
+from tokki import paths  # noqa: E402
+
+INPUT_DIR = str(paths.inputs("usa"))
 
 
 def read_blocks(path):

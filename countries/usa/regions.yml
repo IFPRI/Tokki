@@ -1,0 +1,15 @@
+# Named modelling regions for the USA. A region = a list of ADM1 units (state postal
+# codes). `python -m tokki.units.subset_region cornbelt` turns one into
+# data/usa/inputs/unit-information-<region>.jsonl, using data/usa/inputs/cell-region.csv
+# (built by tokki.units.assign_region). Each region that is run has a matching
+# countries/usa/configs/<region>.yml.
+country: US          # the ISO2 code used in cell-region.csv
+soil_file: US.SOL
+regions:
+  cornbelt:
+    adm1: [IA, IL, IN, OH, MO, NE, MN]
+    description: >-
+      Core US Corn Belt. The seven states that make up the Corn Belt on the
+      narrowest common delineation: the four 'I' states plus Missouri, Nebraska and
+      Minnesota. 14,954 cells in MapSPAM 2020 V2r2, holding 63.5% of US maize and
+      58.6% of US soybean area in ~32% of the CONUS grid cells.

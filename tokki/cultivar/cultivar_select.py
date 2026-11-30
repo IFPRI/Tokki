@@ -25,7 +25,7 @@ import os
 ZONE_CROPS = ("MZ", "SB")
 
 # Maize GDD -> relative-maturity class boundaries (growing-season GDD as computed
-# by prep GDD tooling; see res/input/cell-gdd.csv). LONG and MEDIUM currently
+# by prep GDD tooling; see data/<iso3>/inputs/cell-gdd.csv). LONG and MEDIUM currently
 # share calibrated coefficients, so the LONG/MEDIUM split only refines the map;
 # the SHORT boundary is the yield-relevant one (SHORT uses distinct coefficients).
 MAIZE_GDD_LONG = 1600.0     # >= this -> LONG (full-season belt and south)
@@ -69,7 +69,13 @@ def _maturity_cultivars(crop_code, cul_dir):
     if crop_code in _cache:
         return _cache[crop_code]
     result = {}
-    path = os.path.join(cul_dir, crop_code + _model_name_version(crop_code) + ".CUL")
+    # cul_dir: one directory, or a list searched in order (country calibration
+    # overlay first, then stock DSSAT) — the same precedence the engine applies.
+    fname = crop_code + _model_name_version(crop_code) + ".CUL"
+    dirs = [cul_dir] if isinstance(cul_dir, (str, os.PathLike)) else list(cul_dir)
+    path = next((os.path.join(d, fname) for d in dirs if os.path.isfile(os.path.join(d, fname))), None)
+    if path is None:
+        raise FileNotFoundError(f"{fname} not found in {dirs}")
     with open(path) as f:
         for line in f:
             line = line.rstrip("\n")

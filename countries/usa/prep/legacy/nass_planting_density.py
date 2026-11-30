@@ -40,7 +40,9 @@ try:
 except ImportError:
     HAS_REQUESTS = False
 
-BASE        = os.path.dirname(os.path.abspath(__file__))
+from tokki import paths
+LEGACY = str(paths.raw("usa") / "legacy-prep")   # source files of the original US build
+BASE = LEGACY
 INPUT_CSV   = os.path.join(BASE, "maiz_soyb_25ha_long_soil_depth_plant_nass_nfert_irr.csv")
 OUTPUT_CSV  = os.path.join(BASE, "maiz_soyb_25ha_long_soil_depth_plant_nass_nfert_irr_dens.csv")
 MAPSPAM_CSV = os.path.join(BASE, "mapspam2020_USA_wide.csv")

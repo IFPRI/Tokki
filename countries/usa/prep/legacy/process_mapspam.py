@@ -5,8 +5,9 @@ import csv
 import os
 import re
 
-CSV_DIR = "/home/jawoo/Claude/mapspam-2020/csv"
-OUTPUT_FILE = "/home/jawoo/Claude/mapspam-2020/mapspam2020_USA_wide.csv"
+from tokki import paths
+CSV_DIR = str(paths.GLOBAL / "mapspam-2020-work" / "csv")
+OUTPUT_FILE = str(paths.raw("usa") / "legacy-prep" / "mapspam2020_USA_wide.csv")
 
 # Shared metadata columns (common across all files, keep from first file)
 SHARED_COLS = ['grid_code', 'x', 'y', 'FIPS0', 'FIPS1', 'FIPS2',

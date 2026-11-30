@@ -1,50 +1,38 @@
-#!/usr/bin/env python3
-"""Named modelling regions — the single place where geographic scope is defined.
+"""Named modelling regions, read from countries/<iso3>/regions.yml.
 
 A region is a country plus a list of first-level administrative units (US state
-postal codes, Brazilian UF codes). `prep/subset_region.py` turns a region into a
-`unit-information-<region>.jsonl`; `prep/assign_region.py` builds the cell -> ADM1
-lookup the subsetting reads.
+postal codes, Brazilian UF codes). `tokki.units.subset_region` turns a region into
+`data/<iso3>/inputs/unit-information-<region>.jsonl`; `tokki.units.assign_region`
+builds the cell -> ADM1 lookup the subsetting reads.
 
-Keep the keys here in step with the `config.yml.<region>` files in the repo root:
-each region that is actually run has a matching config naming its input table,
-weather directory and soil file.
+Region names are unique across countries. Each region that is actually run has a
+matching countries/<iso3>/configs/<region>.yml.
 """
+from __future__ import annotations
 
-REGIONS = {
-    # ------------------------------------------------------------------ USA --
-    "cornbelt": {
-        "country": "US",
-        "soil_file": "US.SOL",
-        "adm1": ["IA", "IL", "IN", "OH", "MO", "NE", "MN"],
-        "description": (
-            "Core US Corn Belt. The seven states that make up the Corn Belt on the "
-            "narrowest common delineation: the four 'I' states plus Missouri, "
-            "Nebraska and Minnesota. 14,954 cells in MapSPAM 2020 V2r2, holding "
-            "63.5% of US maize and 58.6% of US soybean area in ~32% of the CONUS "
-            "grid cells."
-        ),
-    },
-    # ---------------------------------------------------------------- Brazil --
-    "brazil-core": {
-        "country": "BR",
-        "soil_file": "BR.SOL",
-        # Center-West (MT, GO, MS) + South (PR, RS): the five largest producing
-        # states. Roughly three quarters of Brazilian soybean area and the bulk of
-        # the safrinha maize crop.
-        "adm1": ["MT", "PR", "RS", "GO", "MS"],
-        "description": (
-            "Brazil's five largest maize/soybean states: Mato Grosso, Parana, "
-            "Rio Grande do Sul, Goias and Mato Grosso do Sul. Excludes MATOPIBA "
-            "and the Southeast. 19,678 cells in MapSPAM 2020 V2r2, holding roughly "
-            "three quarters of Brazilian soybean area and most of the safrinha "
-            "maize crop."
-        ),
-    },
-}
+import yaml
+
+from tokki import paths
 
 
-def get(name):
+def load_all() -> dict[str, dict]:
+    """{region name: {iso3, country (ISO2), soil_file, adm1, description}}."""
+    out: dict[str, dict] = {}
+    for f in sorted((paths.REPO / "countries").glob("*/regions.yml")):
+        spec = yaml.safe_load(f.read_text()) or {}
+        iso3 = f.parent.name
+        for name, r in (spec.get("regions") or {}).items():
+            if name in out:
+                raise SystemExit(f"region {name!r} defined twice ({out[name]['iso3']}, {iso3})")
+            out[name] = {"iso3": iso3, "country": spec["country"],
+                         "soil_file": spec.get("soil_file"), **r}
+    return out
+
+
+REGIONS = load_all()
+
+
+def get(name: str) -> dict:
     """Return the region definition, with a helpful error listing valid names."""
     try:
         return REGIONS[name]

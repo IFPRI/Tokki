@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Growing-season GDD per grid cell, for the maize cultivar assignment.
 
-    python3 prep/compute_gdd.py --validate                 # reproduce existing values
-    python3 prep/compute_gdd.py --input <cells.jsonl> --append res/input/cell-gdd.csv
+    python -m tokki.cultivar.compute_gdd --validate          # reproduce existing US values
+    python -m tokki.cultivar.compute_gdd --input <cells.jsonl> \
+        --weather data/usa/weather/1995-2025_usa-mzsb --append data/usa/inputs/cell-gdd.csv
 
-`res/input/cell-gdd.csv` drives the maize maturity choice (prep/cultivar_select.py),
+`data/usa/inputs/cell-gdd.csv` drives the maize maturity choice (tokki.cultivar.cultivar_select),
 but the script that produced it was not kept. The definition below was recovered by
 fitting candidate formulations against the stored values and reproduces them to a
 mean absolute error of 0.2 degree-days with r = 1.0000 over a 53-cell sample, so
@@ -27,7 +28,9 @@ import sys
 
 import numpy as np
 
-WEATHER = "res/weather/1995-2025_usa-mzsb"
+from tokki import paths
+
+WEATHER = str(paths.weather("usa", "1995-2025_usa-mzsb"))   # default; pass --weather for other sets
 FROST_C = 0.0
 FROST_FROM_DOY = 213
 
@@ -80,10 +83,10 @@ def main():
 
     if args.validate:
         have = {int(r["cell5m"]): float(r["gdd"])
-                for r in csv.DictReader(open("res/input/cell-gdd.csv", newline=""))}
+                for r in csv.DictReader(open(paths.inputs("usa") / "cell-gdd.csv", newline=""))}
         import random
         random.seed(3)
-        cells = [c for c in cells_from("res/input/unit-information.jsonl") if c[0] in have]
+        cells = [c for c in cells_from(paths.inputs("usa") / "unit-information.jsonl") if c[0] in have]
         got, exp = [], []
         for c5, pd in random.sample(cells, min(args.n, len(cells))):
             p = f"{args.weather}/{c5}.WTH"

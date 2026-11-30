@@ -19,8 +19,8 @@ A crop with a blank/invalid required field is skipped with a message naming the
 CELL5M; a cell left with no valid crops is skipped entirely.
 
 Usage:
-  python3 prep/csv_to_jsonl.py                    # uses the defaults below
-  python3 prep/csv_to_jsonl.py --input path.csv --outdir res/input
+  python countries/usa/prep/legacy/csv_to_jsonl.py                    # uses the defaults below
+  python countries/usa/prep/legacy/csv_to_jsonl.py --input path.csv --outdir data/usa/inputs
 """
 
 import argparse
@@ -31,18 +31,20 @@ import re
 import sys
 import warnings
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cultivar_select import select_cultivar
+from tokki import paths
+from tokki.cultivar.cultivar_select import select_cultivar
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+from tokki import paths
+LEGACY = str(paths.raw("usa") / "legacy-prep")   # source files of the original US build
+BASE_DIR = LEGACY
 REPO_ROOT = os.path.dirname(BASE_DIR)
 INPUT_DIR = os.path.join(REPO_ROOT, "res", "input")
 CUL_DIR = os.path.join(REPO_ROOT, "res", ".csm")
 GDD_PATH = os.path.join(INPUT_DIR, "cell-gdd.csv")
 
-DEFAULT_INPUT = os.path.join(INPUT_DIR, "unit-information_usa-mzsb-47707.csv")
+DEFAULT_INPUT = str(paths.raw("usa") / "legacy-prep" / "unit-information_usa-mzsb-47707.csv")
 DEFAULT_OUTDIR = INPUT_DIR
-SCHEMA_PATH = os.path.join(INPUT_DIR, "unit-information.schema.json")
+SCHEMA_PATH = str(paths.SCHEMA)
 
 
 def _load_gdd(path):
@@ -173,7 +175,7 @@ def convert(input_csv, outdir):
             # Stamp each zone crop with its cultivar so the file fully documents
             # what the model runs (non-zone crops get None and stay on the
             # run-time fallback): maize by growing-season GDD (if available for
-            # the cell), soybean by latitude. See prep/cultivar_select.py.
+            # the cell), soybean by latitude. See tokki/cultivar/cultivar_select.py.
             cell_gdd = GDD_BY_CELL.get(to_int(cell))
             for crop in crops:
                 cv = select_cultivar(crop["code"], lat, CUL_DIR, gdd=cell_gdd)

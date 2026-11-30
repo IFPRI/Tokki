@@ -18,7 +18,9 @@ Cache : sda_cache/  — raw JSON per batch, allows safe resume.
 import os, csv, json, time, ssl
 import urllib.request, urllib.parse
 
-BASE_DIR  = os.path.dirname(os.path.abspath(__file__))
+from tokki import paths
+LEGACY = str(paths.raw("usa") / "legacy-prep")   # source files of the original US build
+BASE_DIR = LEGACY
 MAPSPAM   = os.path.join(BASE_DIR, "mapspam2020_USA_wide.csv")
 CACHE_DIR = os.path.join(BASE_DIR, "sda_cache")
 OUT_CSV   = os.path.join(BASE_DIR, "rooting_depth_CELL5M.csv")

@@ -2,11 +2,11 @@
 """Build a DSSAT .SOL library for a set of grid cells from ISRIC SoilGrids v2.
 
     # regenerate the exact US.SOL line format from US.SOL's own numbers
-    python3 prep/build_sol.py --selftest
+    python -m tokki.soil.build_sol --selftest
 
     # build Brazil
-    python3 prep/build_sol.py --input res/input/unit-information-brazil-core.jsonl \
-        --prefix BR --country BRA --out res/input/BR.SOL
+    python -m tokki.soil.build_sol --input data/bra/inputs/unit-information-brazil-core.jsonl \
+        --prefix BR --country BRA --out data/bra/inputs/BR.SOL
 
 Needs rasterio (and network access to files.isric.org); it is not part of the
 routine prep pipeline.
@@ -17,7 +17,7 @@ Layers are DSSAT-mapped one-to-one onto the six SoilGrids depth intervals
 (0-5, 5-15, 15-30, 30-60, 60-100, 100-200 cm), matching how US.SOL is laid out.
 Texture, bulk density, organic carbon, pH, CEC and total N come straight from
 SoilGrids; the hydraulic terms (SLLL, SDUL, SSAT, SSKS) are derived with
-Saxton & Rawls (2006) -- see prep/soil_pedotransfer.py for why that is the same
+Saxton & Rawls (2006) -- see tokki/soil/soil_pedotransfer.py for why that is the same
 basis US.SOL was built on.
 
 SAMPLING. A 5-arcmin cell is about 9 km across, so it holds roughly 85 pixels of
@@ -39,8 +39,8 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import soil_pedotransfer as ptf   # noqa: E402
+from tokki import paths
+from tokki.soil import soil_pedotransfer as ptf
 
 SG_NATIVE = "https://files.isric.org/soilgrids/latest/data"              # 250 m, tiled VRT
 SG_AGG = "https://files.isric.org/soilgrids/latest/data_aggregated/1000m"  # 1 km, single GeoTIFF
@@ -102,9 +102,10 @@ def profile_text(soil_id, country, lat, lon, depth_cm, layers, scs="HC_GEN0011",
     return "\n".join(out) + "\n"
 
 
-def selftest(us_sol="res/input/US.SOL", n=50):
+def selftest(us_sol=None, n=50):
     """Re-render real US profiles from their own stored numbers and byte-compare,
     proving the column layout above matches what DSSAT already reads."""
+    us_sol = us_sol or paths.inputs("usa") / "US.SOL"
     blocks, cur = [], []
     with open(us_sol, errors="replace") as f:
         for line in f:

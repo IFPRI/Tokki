@@ -1,11 +1,11 @@
 """Stamp an explicit `cultivar` {code,name} onto every zone crop in a
-unit-information JSONL (prep/cultivar_select.py): maize by growing-season GDD
+unit-information JSONL (tokki.cultivar.cultivar_select): maize by growing-season GDD
 (from the lookup table), soybean by latitude. Idempotent — re-running overwrites
 cleanly.
 
 Usage:
-  python3 prep/stamp_cultivars.py res/input/unit-information.jsonl
-  python3 prep/stamp_cultivars.py <file.jsonl> --cul-dir res/.csm --gdd res/input/cell-gdd.csv
+  python -m tokki.cultivar.stamp_cultivars data/usa/inputs/unit-information.jsonl
+  python -m tokki.cultivar.stamp_cultivars <file.jsonl> --iso3 usa --gdd data/usa/inputs/cell-gdd.csv
 """
 
 import argparse
@@ -14,8 +14,8 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cultivar_select import select_cultivar
+from tokki import paths
+from tokki.cultivar.cultivar_select import select_cultivar
 
 
 def load_gdd(path):
@@ -69,13 +69,17 @@ def stamp(path, cul_dir, gdd_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("jsonl", help="unit-information JSONL to stamp in place")
-    ap.add_argument("--cul-dir", default="res/.csm",
-                    help="directory holding the crop CUL files (default res/.csm)")
-    ap.add_argument("--gdd", default="res/input/cell-gdd.csv",
-                    help="cell5m,gdd lookup for maize assignment (default res/input/cell-gdd.csv; "
-                         "maize falls back to latitude if a cell is missing)")
+    ap.add_argument("--iso3", default="usa",
+                    help="country whose CUL calibration and GDD table to use (default usa)")
+    ap.add_argument("--cul-dir", action="append",
+                    help="CUL directory (repeatable, searched in order); default: the "
+                         "country's calibration overlay, then the US calibration, then stock DSSAT")
+    ap.add_argument("--gdd", help="cell5m,gdd lookup for maize assignment (default "
+                    "data/<iso3>/inputs/cell-gdd.csv; maize falls back to latitude if a cell is missing)")
     args = ap.parse_args()
-    cells, stamped = stamp(args.jsonl, args.cul_dir, args.gdd)
+    cul_dirs = args.cul_dir or [str(d) for d in paths.cul_dir(args.iso3)]
+    gdd = args.gdd or str(paths.inputs(args.iso3) / "cell-gdd.csv")
+    cells, stamped = stamp(args.jsonl, cul_dirs, gdd)
     print(f"> stamped {stamped} crop-cultivar(s) across {cells} cell(s) in {args.jsonl}")
 
 

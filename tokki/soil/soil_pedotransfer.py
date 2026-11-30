@@ -7,7 +7,7 @@ Texture and Organic Matter for Hydrologic Solutions." Soil Sci. Soc. Am. J.
 
 WHY THIS FILE EXISTS
 --------------------
-The script that generated `res/input/US.SOL` ("ISRIC SoilGrids v2 + HC27" per its
+The script that generated `data/usa/inputs/US.SOL` ("ISRIC SoilGrids v2 + HC27" per its
 headers) is not in this repository. Rather than invent a second, different
 pedotransfer for Brazil -- which would put a methodological discontinuity right
 through the middle of a US-vs-Brazil comparison -- the US relationships were
@@ -79,8 +79,11 @@ def hydraulic(sand, clay, oc):
     return t1500, t33, tsat, ks_mm_h / 10.0
 
 
-def validate_against_us_sol(path="res/input/US.SOL", max_profiles=4000):
+def validate_against_us_sol(path=None, max_profiles=4000):
     """Re-derive SLLL/SDUL/SSAT/SSKS from each US layer's texture and compare."""
+    if path is None:
+        from tokki import paths
+        path = paths.inputs("usa") / "US.SOL"
     import numpy as np
     got, exp = [], []
     nprof, inlay = 0, False

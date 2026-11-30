@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Cut a named region out of a unit-information file.
 
-    python3 prep/subset_region.py cornbelt
+    python -m tokki.units.subset_region cornbelt
 
-writes `res/input/unit-information-cornbelt.jsonl` holding only the cells whose
-state is listed for that region in `prep/regions.py`. Point `config.yml` at it
+writes `data/usa/inputs/unit-information-cornbelt.jsonl` holding only the cells whose
+state is listed for that region in `countries/<iso3>/regions.yml`. Point a config at it
 with `tableNameUnitInformation: unit-information-cornbelt`.
 
 Subsetting is cell-wise and lossless — records are copied through unchanged, so
@@ -13,7 +13,7 @@ and the same per-cell weather directory (weather is one file per cell5m, so a
 smaller region simply reads fewer of them; nothing needs regenerating).
 
 Standard library only, by design: this runs as part of the normal prep pipeline,
-unlike `prep/assign_region.py` which needs geopandas and runs rarely.
+unlike `tokki.units.assign_region` which needs geopandas and runs rarely.
 """
 import argparse
 import csv
@@ -21,16 +21,13 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import regions as regions_mod  # noqa: E402
-
-INPUT_DIR = "res/input"
-LOOKUP = os.path.join(INPUT_DIR, "cell-region.csv")
+from tokki import paths
+from tokki.units import regions as regions_mod
 
 
 def load_lookup(path):
     if not os.path.exists(path):
-        sys.exit(f"{path} not found — build it first with prep/assign_region.py")
+        sys.exit(f"{path} not found — build it first with tokki.units.assign_region")
     lut = {}
     with open(path, newline="") as f:
         for r in csv.DictReader(f):
@@ -42,22 +39,24 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("region", help=f"one of: {', '.join(sorted(regions_mod.REGIONS))}")
-    ap.add_argument("--input", default=os.path.join(INPUT_DIR, "unit-information.jsonl"))
-    ap.add_argument("--out", help="default: res/input/unit-information-<region>.jsonl")
-    ap.add_argument("--lookup", default=LOOKUP)
+    ap.add_argument("--input", help="default: data/<iso3>/inputs/unit-information.jsonl")
+    ap.add_argument("--out", help="default: data/<iso3>/inputs/unit-information-<region>.jsonl")
+    ap.add_argument("--lookup", help="default: data/<iso3>/inputs/cell-region.csv")
     args = ap.parse_args()
 
     spec = regions_mod.get(args.region)
     wanted = set(spec["adm1"])
     country = spec["country"]
-    out_path = args.out or os.path.join(INPUT_DIR, f"unit-information-{args.region}.jsonl")
+    input_dir = paths.inputs(spec["iso3"])
+    in_path = args.input or str(input_dir / "unit-information.jsonl")
+    out_path = args.out or str(input_dir / f"unit-information-{args.region}.jsonl")
 
-    lut = load_lookup(args.lookup)
+    lut = load_lookup(args.lookup or str(input_dir / "cell-region.csv"))
 
     kept = skipped_region = unlocated = 0
     area = {}
     per_adm1 = {}
-    with open(args.input) as fin, open(out_path, "w") as fout:
+    with open(in_path) as fin, open(out_path, "w") as fout:
         for line in fin:
             line = line.strip()
             if not line:

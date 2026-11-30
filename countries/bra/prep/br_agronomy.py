@@ -135,7 +135,7 @@ MAIZE_CYCLE = {
     "RS": {"MZ": "LONG",   "MZ2": "SHORT"},
 }
 
-# Generic cultivar codes as they appear in res/.csm/*.CUL.
+# Generic cultivar codes as they appear in the stock / calibrated *.CUL files.
 MAIZE_CUL = {
     "LONG":   ("990001", "LONG SEASON"),
     "MEDIUM": ("990002", "MEDIUM SEASON"),

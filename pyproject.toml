@@ -1,0 +1,36 @@
+[project]
+name = "tokki"
+version = "0.2.0"
+description = "Tokki multi-country gridded DSSAT crop modelling — shared Python tools"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+    "requests>=2.31",
+    "jsonschema>=4.0",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+geo = ["geopandas>=1.0", "shapely>=2.0", "rasterio>=1.3", "pyarrow>=14"]
+analysis = ["matplotlib>=3.8", "scipy>=1.11", "openpyxl>=3.1", "pyarrow>=14"]
+weathernext = [
+    "google-cloud-bigquery>=3.25",
+    "db-dtypes>=1.2",
+    "cdsapi>=0.7",
+    "xarray>=2024.0",
+    "netcdf4>=1.6",
+]
+hf = ["huggingface_hub>=0.25"]
+all = ["tokki[geo,analysis,weathernext,hf]"]
+
+[project.scripts]
+wn2dssat = "tokki.weather.weathernext.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tokki*"]

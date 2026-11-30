@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Extract per-cell maize/soybean area and water regime for one country from MapSPAM.
 
-    python3 prep/spam_cells.py --iso3 BRA \
-        --harvested ~/Claude/mapspam-2020/spam2010/harv \
-        --out res/input/spam-cells-bra.csv
+    python -m tokki.spam.spam_cells --iso3 BRA \
+        --harvested data/global/mapspam2020_v2r2/<harvested-area dir> \
+        --out data/bra/inputs/spam-cells-bra.csv
 
 Reproduces, for a new country, the two MapSPAM stages the US table was built from
-(see prep/constructing_unit-information.md, stages 1 and 6):
+(see countries/usa/constructing_unit-information.md, stages 1 and 6):
 
   * inclusion  — keep a cell if maize or soybean harvested area (all technologies,
                  the _TA file) is at least --min-area-ha, default 25 ha as for the US;

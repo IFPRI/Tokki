@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Re-base the US unit-information table on a newer MapSPAM release.
 
-    python3 prep/spam_cells.py --iso3 USA --harvested <spam_dir> --out res/input/spam-cells-usa.csv
-    python3 prep/update_us_input.py            # -> res/input/unit-information.jsonl
+    python -m tokki.spam.spam_cells --iso3 USA --harvested <spam_dir> --out data/usa/inputs/spam-cells-usa.csv
+    python countries/usa/prep/update_us_input.py            # -> data/usa/inputs/unit-information.jsonl
 
 MapSPAM supplies three of the table's fields -- the cell set, `area`, and
 `waterSupply`. Everything else (soil, rooting depth, planting date, fertiliser,
 plant population) comes from USDA NASS, SSURGO and GAEZ via the original build
-documented in prep/constructing_unit-information.md, whose wide source CSV is not
+documented in countries/usa/constructing_unit-information.md, whose wide source CSV is not
 in the repo. So rather than rebuild from scratch, this updates the SPAM-derived
 fields in place and carries the rest across.
 
@@ -32,8 +32,10 @@ import json
 import os
 import sys
 
-SHP = os.path.expanduser("~/Claude/tokki-results/analysis/geo/cb_2024_us_county_500k.shp")
-INPUT_DIR = "res/input"
+from tokki import paths
+
+SHP = str(paths.raw("usa") / "geo" / "cb_2024_us_county_500k.shp")
+INPUT_DIR = str(paths.inputs("usa"))
 CROPS = ("MZ", "SB")
 
 

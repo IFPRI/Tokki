@@ -22,7 +22,9 @@ Output
 
 import os, csv
 
-BASE        = os.path.dirname(os.path.abspath(__file__))
+from tokki import paths
+LEGACY = str(paths.raw("usa") / "legacy-prep")   # source files of the original US build
+BASE = LEGACY
 INPUT_CSV   = os.path.join(BASE, "maiz_soyb_25ha_long_soil_depth_plant_nass_nfert.csv")
 OUTPUT_CSV  = os.path.join(BASE, "maiz_soyb_25ha_long_soil_depth_plant_nass_nfert_irr.csv")
 MAPSPAM_CSV = os.path.join(BASE, "mapspam2020_USA_wide.csv")

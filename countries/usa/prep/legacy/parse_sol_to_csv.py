@@ -10,8 +10,9 @@ import os
 sys.path.insert(0, os.path.dirname(__file__))
 from cell_id import get_cell_id
 
-SOL_FILE = os.path.join(os.path.dirname(__file__), "US.SOL")
-CSV_FILE = os.path.join(os.path.dirname(__file__), "US_SOL_CELL5M.csv")
+from tokki import paths  # noqa: E402
+SOL_FILE = str(paths.inputs("usa") / "US.SOL")
+CSV_FILE = str(paths.raw("usa") / "legacy-prep" / "US_SOL_CELL5M.csv")
 
 PROFILE_LINES = 12  # fixed number of lines per soil profile
 

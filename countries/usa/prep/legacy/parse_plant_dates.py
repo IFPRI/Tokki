@@ -10,7 +10,9 @@ Uses only the standard library — no numpy/pandas required.
 import os
 import csv
 
-BASE_DIR     = os.path.dirname(os.path.abspath(__file__))
+from tokki import paths
+LEGACY = str(paths.raw("usa") / "legacy-prep")   # source files of the original US build
+BASE_DIR = LEGACY
 OUT_CSV      = os.path.join(BASE_DIR, "plant_dates_CELL5M.csv")
 NODATA_LIMIT = 1e18   # values >= this are NODATA
 HEADER_LINES = 6

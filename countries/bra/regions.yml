@@ -1,0 +1,12 @@
+# Named modelling regions for Brazil (ADM1 = UF codes). See countries/usa/regions.yml.
+country: BR
+soil_file: BR.SOL
+regions:
+  brazil-core:
+    # Center-West (MT, GO, MS) + South (PR, RS): the five largest producing states.
+    adm1: [MT, PR, RS, GO, MS]
+    description: >-
+      Brazil's five largest maize/soybean states: Mato Grosso, Parana, Rio Grande do
+      Sul, Goias and Mato Grosso do Sul. Excludes MATOPIBA and the Southeast. 19,678
+      cells in MapSPAM 2020 V2r2, holding roughly three quarters of Brazilian soybean
+      area and most of the safrinha maize crop.

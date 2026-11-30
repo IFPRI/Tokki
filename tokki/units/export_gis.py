@@ -10,7 +10,7 @@ is generated from the validated JSONL, its columns can never desync; a crop
 that is absent at a cell simply produces no point in that crop's layer, so
 coverage gaps show up as visible holes.
 
-Output (into --outdir, default res/input/qc):
+Output (into --outdir, default <jsonl dir>/qc):
   - GeoPackage `unit-information_qc.gpkg` with layers crops_MZ, crops_SB, …,
     and `cells`  — when geopandas is installed (single file, typed columns).
   - otherwise CSV per layer (crops_MZ.csv, …, cells.csv) with x,y columns,
@@ -20,8 +20,8 @@ Each crop layer carries the crop attributes, the cell's soil fields (for soil
 QC too), and two derived helpers: nSurplus (act - rec) and irrigated (0/1).
 
 Usage:
-  python3 prep/export_gis.py
-  python3 prep/export_gis.py --jsonl res/input/unit-information.jsonl --outdir res/input/qc
+  python -m tokki.units.export_gis                       # data/usa/inputs/unit-information.jsonl
+  python -m tokki.units.export_gis --jsonl data/bra/inputs/unit-information-brazil-core.jsonl
 """
 
 import argparse
@@ -32,12 +32,9 @@ import sys
 
 import pandas as pd
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.dirname(BASE_DIR)
-INPUT_DIR = os.path.join(REPO_ROOT, "res", "input")
+from tokki import paths
 
-DEFAULT_JSONL = os.path.join(INPUT_DIR, "unit-information.jsonl")
-DEFAULT_OUTDIR = os.path.join(INPUT_DIR, "qc")
+DEFAULT_JSONL = str(paths.inputs("usa") / "unit-information.jsonl")
 
 # Numeric columns whose spatial range is worth a quick terminal sanity check.
 RANGE_COLS = ["plantingDate", "nFertRateAct", "nFertRateRec", "nSurplus",
@@ -130,12 +127,13 @@ def print_ranges(per_crop):
 def main():
     ap = argparse.ArgumentParser(description="Export unit-information.jsonl to a flat GIS QC view")
     ap.add_argument("--jsonl", default=DEFAULT_JSONL, help="input JSONL")
-    ap.add_argument("--outdir", default=DEFAULT_OUTDIR, help="output directory")
+    ap.add_argument("--outdir", help="output directory (default: qc/ next to the JSONL)")
     ap.add_argument("--csv", action="store_true", help="force CSV output even if geopandas is available")
     args = ap.parse_args()
 
     if not os.path.isfile(args.jsonl):
-        sys.exit(f"Input not found: {args.jsonl} (run prep/csv_to_jsonl.py first)")
+        sys.exit(f"Input not found: {args.jsonl} (build the inputs first)")
+    args.outdir = args.outdir or os.path.join(os.path.dirname(os.path.abspath(args.jsonl)), "qc")
     os.makedirs(args.outdir, exist_ok=True)
 
     cells = load_cells(args.jsonl)

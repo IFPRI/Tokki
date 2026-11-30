@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Assemble the Brazilian unit-information table from MapSPAM + prep/br_agronomy.py.
+"""Assemble the Brazilian unit-information table from MapSPAM + countries/bra/prep/br_agronomy.py.
 
-    python3 prep/spam_cells.py --iso3 BRA --harvested <spam_dir> \
-        --out res/input/spam-cells-bra.csv
-    python3 prep/build_brazil_input.py --region brazil-core
+    python -m tokki.spam.spam_cells --iso3 BRA --harvested <spam_dir> \
+        --out data/bra/inputs/spam-cells-bra.csv
+    python countries/bra/prep/build_brazil_input.py --region brazil-core
 
-writes `res/input/unit-information-brazil-core.jsonl` and appends the cells to
-`res/input/cell-region.csv`.
+writes `data/bra/inputs/unit-information-brazil-core.jsonl` and appends the cells to
+`data/bra/inputs/cell-region.csv`.
 
 The maize split is the part that has no US analogue. MapSPAM reports a single
 maize area per cell spanning both seasons, so the first/second-crop division
@@ -24,10 +24,12 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import br_agronomy as agro   # noqa: E402
-import regions as regions_mod  # noqa: E402
+import br_agronomy as agro   # noqa: E402  (sibling module in countries/bra/prep)
 
-INPUT_DIR = "res/input"
+from tokki import paths  # noqa: E402
+from tokki.units import regions as regions_mod  # noqa: E402
+
+INPUT_DIR = str(paths.inputs("bra"))
 MIN_AREA_HA = 25.0
 
 
@@ -36,7 +38,7 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--region", default="brazil-core")
     ap.add_argument("--cells", default=os.path.join(INPUT_DIR, "spam-cells-bra.csv"))
-    ap.add_argument("--out", help="default: res/input/unit-information-<region>.jsonl")
+    ap.add_argument("--out", help="default: data/bra/inputs/unit-information-<region>.jsonl")
     ap.add_argument("--lookup", default=os.path.join(INPUT_DIR, "cell-region.csv"))
     ap.add_argument("--min-area-ha", type=float, default=MIN_AREA_HA)
     args = ap.parse_args()
@@ -48,7 +50,7 @@ def main():
     out_path = args.out or os.path.join(INPUT_DIR, f"unit-information-{args.region}.jsonl")
 
     if not os.path.exists(args.cells):
-        sys.exit(f"{args.cells} not found — run prep/spam_cells.py --iso3 BRA first")
+        sys.exit(f"{args.cells} not found — run tokki.spam.spam_cells --iso3 BRA first")
 
     records, lookup_rows = [], {}
     stats = {}

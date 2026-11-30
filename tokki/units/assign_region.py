@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
-"""Build res/input/cell-region.csv — the cell5m -> (country, ADM1) lookup.
+"""Build data/<iso3>/inputs/cell-region.csv — the cell5m -> (country, ADM1) lookup.
 
 Run once per country, whenever the set of modelled grid cells changes. The output
-is a small tracked CSV so that `prep/subset_region.py` (and anyone reading the
-repo) can resolve a cell to a state without a GIS stack or the boundary files.
+is a small CSV so that `tokki.units.subset_region` (and anyone reading the
+data) can resolve a cell to a state without a GIS stack or the boundary files.
 
     # USA: 5-arcmin cells -> state postal code, via the Census county cartographic
     # boundary file (it carries STUSPS, so no separate state layer is needed)
-    python3 prep/assign_region.py --country US \
-        --boundaries ~/Claude/tokki-results/analysis/geo/cb_2024_us_county_500k.shp
+    python -m tokki.units.assign_region --country US   # boundaries default to data/usa/raw/geo/
 
     # Brazil: cells -> UF code, via the IBGE state boundaries
-    python3 prep/assign_region.py --country BR --input res/input/unit-information-br.jsonl \
-        --boundaries <ibge_uf>.shp --adm1-field SIGLA_UF
+    python -m tokki.units.assign_region --country BR \
+        --input data/bra/inputs/unit-information-brazil-core.jsonl
 
 Requires geopandas. It is deliberately NOT a dependency of the rest of the prep
-pipeline: this script runs rarely and its output is version-controlled.
+pipeline: this script runs rarely and its output is kept in data/<iso3>/inputs/.
 """
 import argparse
 import csv
@@ -23,15 +22,15 @@ import json
 import os
 import sys
 
+from tokki import paths
+
 # Boundary layers are large and live outside the repo; the field carrying the
 # ADM1 code differs per source, hence --adm1-field.
 DEFAULTS = {
-    "US": {
-        "boundaries": os.path.expanduser(
-            "~/Claude/tokki-results/analysis/geo/cb_2024_us_county_500k.shp"),
-        "adm1_field": "STUSPS",
-    },
-    "BR": {"boundaries": None, "adm1_field": "SIGLA_UF"},
+    "US": {"iso3": "usa", "boundaries": paths.raw("usa") / "geo" / "cb_2024_us_county_500k.shp",
+           "adm1_field": "STUSPS"},
+    "BR": {"iso3": "bra", "boundaries": paths.raw("bra") / "geo" / "BR_UF_2022.shp",
+           "adm1_field": "SIGLA_UF"},
 }
 
 
@@ -39,17 +38,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--country", required=True, choices=sorted(DEFAULTS))
-    ap.add_argument("--input", default="res/input/unit-information.jsonl",
-                    help="JSONL whose cells are to be located")
+    ap.add_argument("--input", help="JSONL whose cells are to be located "
+                    "(default data/<iso3>/inputs/unit-information.jsonl)")
     ap.add_argument("--boundaries", help="polygon layer carrying the ADM1 code")
     ap.add_argument("--adm1-field", help="attribute holding the ADM1 code")
-    ap.add_argument("--out", default="res/input/cell-region.csv")
+    ap.add_argument("--out", help="default data/<iso3>/inputs/cell-region.csv")
     ap.add_argument("--tolerance-deg", type=float, default=0.15,
                     help="max snap distance for cells whose centre falls outside every "
                          "polygon (coastal cells); 0 disables snapping")
     args = ap.parse_args()
 
     d = DEFAULTS[args.country]
+    args.input = args.input or str(paths.inputs(d["iso3"]) / "unit-information.jsonl")
+    args.out = args.out or str(paths.inputs(d["iso3"]) / "cell-region.csv")
     boundaries = args.boundaries or d["boundaries"]
     adm1_field = args.adm1_field or d["adm1_field"]
     if not boundaries:
@@ -63,8 +64,7 @@ def main():
         # geographic-CRS warning geopandas raises for sjoin_nearest is expected.
         warnings.filterwarnings("ignore", message="Geometry is in a geographic CRS")
     except ImportError:
-        sys.exit("geopandas is required; e.g. "
-                 "~/Claude/tokki-results/analysis/.venv/bin/python prep/assign_region.py ...")
+        sys.exit("geopandas is required: pip install -e '.[geo]'")
 
     cells = {}
     with open(args.input) as f:
