@@ -1,0 +1,8 @@
+# Brazil core production run: MT PR RS GO MS, the five largest maize/soybean
+# states. 19,678 grid cells, MapSPAM 2020 V2r2: 1.41 Mha first-crop maize,
+# 10.94 Mha safrinha, 28.39 Mha soybean. Region defined in countries/bra/regions.yml.
+# Rebuild the inputs: see countries/bra/README.md.
+# Latest median sowing date is RS soybean at DOY 310 (limit 335, docs/conventions.md).
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-brazil-core

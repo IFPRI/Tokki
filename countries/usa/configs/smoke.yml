@@ -1,0 +1,12 @@
+# 5-cell US smoke test. Self-contained apart from stock DSSAT ($TOKKI_DATA/dssat):
+# table, soil and weather come from tests/fixtures/usa. Run by tests/run_smoke.sh.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-smoke
+numberOfThreads: 4
+firstPlantingYear: 2015
+numberOfYears: 5
+paths:
+  inputs: repo:tests/fixtures/usa
+  weather: repo:tests/fixtures/usa/weather
+  runsRoot: repo:runs/_smoke

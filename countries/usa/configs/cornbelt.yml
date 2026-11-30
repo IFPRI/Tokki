@@ -1,0 +1,11 @@
+# US Corn Belt production run (the default US run).
+#
+# Scope: the seven core Corn Belt states (IA IL IN OH MO NE MN), 14,954 of the
+# 46,871 CONUS grid cells (MapSPAM 2020 V2r2) — 63.5% of US maize and 58.6% of
+# US soybean area. Region defined in countries/usa/regions.yml; rebuild the table with
+#     python3 -m tokki.units.subset_region usa cornbelt
+#
+# Weather and US.SOL are the whole-CONUS sets; a regional run reads fewer files.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-cornbelt

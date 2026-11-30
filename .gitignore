@@ -1,4 +1,24 @@
+# Data and run outputs live outside git (data/ is versioned on Hugging Face;
+# see data/README.md and tokki/data_sync.py). Both may be symlinks.
+/data/
+/runs/
+
+# Build / tooling
+engine/target/
 target/
-res/threads/
-# Python bytecode
 __pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Binary office documents (keep in data/docs/)
+*.pptx
+*.docx
+*.xlsx

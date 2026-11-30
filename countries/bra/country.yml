@@ -1,0 +1,19 @@
+# Brazil — country-level settings. Region configs in configs/ extend this.
+# Season crosses 1 January: see docs/conventions.md (sowing-year labels, weather
+# must run one year past the last sowing year, MZ2 = safrinha second-crop maize).
+extends: ../defaults.yml
+
+countryCode: BRA
+soilFileName: BR.SOL   # base name must match the soilProfileId prefix (BR########)
+firstPlantingYear: 1995
+numberOfYears: 30      # sowing years 1995..2024; weather runs through 2025
+plantingDateOptions:
+  fixedPlantingDate: 288
+
+paths:
+  inputs: bra/inputs
+  weather: bra/weather/1995-2025_bra-mzsb
+  # NOT calibrated for Brazil: inherits the US calibration (see PROVENANCE.md).
+  # Add countries/bra/calibration after this entry once Brazil has its own CULs.
+  calibration:
+    - countries/usa/calibration

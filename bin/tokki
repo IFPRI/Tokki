@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Tokki launcher. Run from anywhere:
+#   bin/tokki countries/usa/configs/cornbelt.yml [--run-id NAME]
+#   bin/tokki build            # (re)build the engine jar
+# Paths in configs resolve against the repo root ($TOKKI_HOME), the data tree
+# ($TOKKI_DATA, default <repo>/data) and the runs tree ($TOKKI_RUNS, default <repo>/runs).
+set -euo pipefail
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export TOKKI_HOME="${TOKKI_HOME:-$REPO}"
+JAR="$REPO/engine/target/tokki-1.0-SNAPSHOT-jar-with-dependencies.jar"
+
+build() { (cd "$REPO/engine" && ./mvnw -q clean package -DskipTests); }
+
+if [[ "${1:-}" == "build" ]]; then build; echo "built $JAR"; exit 0; fi
+if [[ $# -lt 1 || "$1" == -h || "$1" == --help ]]; then
+  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0
+fi
+
+CONFIG="$(realpath "$1")"; shift
+# Rebuild when any engine source is newer than the jar.
+if [[ ! -f "$JAR" ]] || [[ -n "$(find "$REPO/engine/src" "$REPO/engine/pom.xml" -newer "$JAR" -print -quit)" ]]; then
+  echo "> building engine..."; build
+fi
+cd "$TOKKI_HOME"
+exec java -jar "$JAR" --config "$CONFIG" "$@"

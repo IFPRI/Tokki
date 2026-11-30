@@ -1,0 +1,5 @@
+# Engine test of the second-crop slot (MZ2) on 3 US cells — exercises the CropSlot
+# plumbing used by Brazilian safrinha. Not a real US scenario. Run by tests/run_smoke.sh.
+extends: smoke.yml
+
+tableNameUnitInformation: unit-information-slotsmoke

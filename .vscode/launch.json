@@ -15,7 +15,9 @@
             "name": "App",
             "request": "launch",
             "mainClass": "org.cgiar.tokki.App",
-            "projectName": "tokki"
+            "projectName": "tokki",
+            "cwd": "${workspaceFolder}",
+            "args": ["--config", "countries/usa/configs/smoke.yml"]
         }
     ]
 }

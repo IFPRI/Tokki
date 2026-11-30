@@ -1,0 +1,5 @@
+# Full CONUS run (all 46,871 grid cells, MapSPAM 2020 V2r2).
+# Kept for reference and for national-scale validation.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information

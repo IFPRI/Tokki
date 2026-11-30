@@ -1,0 +1,11 @@
+# 5-cell Brazil smoke test (tests/fixtures/bra). Run by tests/run_smoke.sh.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-smoke
+numberOfThreads: 4
+firstPlantingYear: 2015
+numberOfYears: 4
+paths:
+  inputs: repo:tests/fixtures/bra
+  weather: repo:tests/fixtures/bra/weather
+  runsRoot: repo:runs/_smoke

@@ -1,0 +1,12 @@
+# United States — country-level settings. Region configs in configs/ extend this.
+extends: ../defaults.yml
+
+countryCode: USA
+soilFileName: US.SOL   # base name must match the soilProfileId prefix (US########)
+firstPlantingYear: 1995
+numberOfYears: 31      # 1995..2025
+
+paths:
+  inputs: usa/inputs                          # $TOKKI_DATA/usa/inputs
+  weather: usa/weather/1995-2025_usa-mzsb     # one .WTH per cell5m, all of CONUS
+  calibration: countries/usa/calibration      # maize G2/G3, soybean per-MG LFMAX

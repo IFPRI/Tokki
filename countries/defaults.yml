@@ -1,0 +1,30 @@
+# Engine defaults shared by every country. Country files (countries/<iso3>/country.yml)
+# extend this; region/run configs (countries/<iso3>/configs/*.yml) extend the country file.
+# Keys in the child win; maps merge; lists are replaced whole.
+
+numberOfThreads: 48    # keep the maximum number of threads per box at 48
+limitForDebugging: 0
+keepThreads: false     # delete runs/<iso3>/<run-id>/threads after a clean run
+
+scenarioCombinations: 0
+scenarioSwitch:
+  waterManagement: 1
+  fertilizer: 1
+  manure: 0
+  residue: 0
+  plantingWindow: 0
+  plantingDensity: 0
+  CO2fertilization: 0
+plantingDateOptions:
+  useFixedPlantingDate: 0
+  fixedPlantingDate: 135
+latBandSize: 1          # degrees latitude per band for phenology stratification
+useRecommendedNitrogenFertilizerRateOverride: 1
+useRecordedWaterSupplyOverride: 1
+nitrogenFertilizerRates:
+ - 30
+atmosphericCO2:
+ - 450
+
+paths:
+  dssat: dssat                  # $TOKKI_DATA/dssat — stock DSSAT 4.8 + DSCSM048.EXE
