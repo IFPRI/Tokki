@@ -129,3 +129,7 @@ paths:
 See [docs/adding-a-country.md](docs/adding-a-country.md). In short: `cp -r templates/country
 countries/<iso3>`, fill in `country.yml` and `regions.yml`, build inputs with the shared tools,
 add a 3–5 cell smoke fixture, and run it.
+
+## Acknowledgement
+
+This repository was developed by International Food Policy Research Institute (IFPRI) under the Cooperative Research Project "Advancement of Country-Level Crop Growth and Productivity Estimation Technology using Crop Models," funded by the Rural Development Administration (RDA), Republic of Korea, and led by the National Institute of Agricultural Sciences (NAS), RDA, with Seoul National University and Jeonbuk National University as project partners. The authors are solely responsible for the content of this repository.
