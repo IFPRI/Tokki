@@ -1,11 +1,12 @@
 # tokki.weather: daily weather → DSSAT `.WTH`
 
-This package has two weather sources and one shared core:
+This package has three weather sources and one shared core:
 
 | Module | What it does |
 |---|---|
 | `power.py` | **Gridded NASA POWER generator.** Takes a list of 5-arcmin cells and writes one `{cell5m}.WTH` per cell for any country. |
 | `weathernext/` | **WeatherNext 2 pipeline** (formerly `wn2dssat`). Builds a per-site `.WTH` from WeatherNext 2 history and the 15-day forecast (BigQuery), an optional C3S SEAS5 seasonal tier, and NASA POWER SRAD. |
+| `openmeteo.py` | **Gridded Open-Meteo generator** (ERA5 / ERA5-Land reanalysis via the Open-Meteo API). Same cell list in, same `{cell5m}.WTH` out as `power.py`; all four variables on one grid. |
 | `nasapower.py` | Shared POWER client: endpoints, parameters, **the two native grids**, HTTP retries, and the point-API helpers. |
 | `wth.py` | Shared `.WTH` helpers: TAV/AMP, the Tokki per-cell writer, a header reader and a data reader. |
 | `cells.py` | `cell5m` ↔ coordinates; reads cell lists (`.csv`/`.jsonl` with `cell5m, x, y[, elev]`). |
@@ -187,6 +188,68 @@ weathernext/
 
 It replaces `~/Claude/weathernext-data/wn2dssat` (imports change from `wn2dssat.X` to `tokki.weather.weathernext.X`). The two writers stay separate on purpose: sites use a different header, an extra WIND column and different file names from Tokki cells. They share `compute_tav_amp` and the POWER client.
 
+## 3. Open-Meteo, gridded (`python -m tokki.weather.openmeteo`)
+
+```bash
+# Check the cost first (nothing is fetched)
+.venv/bin/python -m tokki.weather.openmeteo --iso3 bol \
+    --cells data/bol/inputs/unit-information-smoke.jsonl --start 2015 --end 2017 --dry-run
+# Fetch and write data/bol/weather/2015-2017_bol-om
+.venv/bin/python -m tokki.weather.openmeteo --iso3 bol \
+    --cells data/bol/inputs/unit-information-smoke.jsonl --start 2015 --end 2017
+```
+
+- **What you get:** daily `temperature_2m_max/min`, `precipitation_sum` and
+  `shortwave_radiation_sum` (MJ/m²), aggregated by local day (`timezone=auto`), written in the
+  same Tokki `.WTH` layout as `power.py`. Unlike POWER, SRAD is on the same grid as the other
+  variables, so the two-grid problem does not arise.
+- **Models (`--model`):**
+  - `era5_seamless` (default): ERA5-Land (0.1°) where Open-Meteo has the variable, ERA5 (0.25°)
+    otherwise. In practice that means temperature from ERA5-Land and rain/radiation from ERA5.
+  - `era5`: ERA5 for everything.
+  - `era5_land`: Open-Meteo returns **no rain or radiation** for it (checked 2026-11-30), so
+    on its own it cannot make a complete file.
+- **Elevation:** Open-Meteo corrects temperature to the elevation of the requested point (its
+  90 m DEM) and returns that elevation. The generator writes it into the header `ELEV`.
+- **API key:** `OM_API_KEY` in the repo `.env` (gitignored) selects the customer endpoint.
+  Without it the free endpoint is used, which has a low daily limit and is for non-commercial
+  use only. The key is never printed, logged or cached.
+- **Cost:** Open-Meteo charges `days/14 × variables/10` calls per location, with a minimum of 1.
+  The live `X-RateLimit-Cost` header confirms it: **about 323 calls per cell for 31 years**. The
+  run prints an estimate and refuses to start above `--budget` (default 200,000).
+  - At 5 M calls a month, the full sets need: Bolivia smoke ≈ 300; Brazil core (19,678 cells)
+    ≈ 6.4 M; US CONUS (46,867 cells) ≈ 15 M. So the large sets take several months of quota at
+    cell centres.
+  - `--model era5 --snap 0.25` requests each 0.25° node once (about 9 cells per node), cutting
+    the cost roughly ninefold. The price is that cells sharing a node get identical weather,
+    with no per-cell elevation correction.
+- **Cache and resume:** `data/<iso3>/cache/openmeteo/<model>/<lat>_<lon>.npz` stores every
+  completed past year per location. Extending a range fetches only the new years. The archive
+  lags about 5 days, so a year is cached only once its 31 December has arrived complete. If data
+  are missing the run writes nothing and exits 2 (`--allow-missing` writes -99.0 instead), the
+  same contract as `power.py`.
+- **Provenance:** each output folder gets a `_source.json` (model, variables, dates, time).
+  Open-Meteo data are CC BY 4.0; ERA5 is from the Copernicus Climate Change Service. Cite both
+  when publishing.
+
+### Smoke-cell comparison with NASA POWER (2026-11-30)
+
+`data/<iso3>/weather/smoke-om` (era5_seamless) against the POWER fixtures in
+`tests/fixtures/<iso3>/weather`, same days:
+
+| | SRAD bias / r | TMAX bias / r | TMIN bias / r | Rain mm/yr POWER → OM | monthly-rain r |
+|---|---|---|---|---|---|
+| USA (6 cells, ND/MN, 1995–2025) | 0.0 / 0.95 | −0.7 to −1.3 / 0.99 | +0.4 to +1.5 / 0.99 | 565–643 → 614–718 | 0.91 |
+| Brazil (5 cells, 1995–2025) | −0.4 to +0.1 / 0.64–0.93 | −1.8 to +0.1 / 0.74–0.95 | +0.2 to +1.8 / 0.83–0.97 | 1211–1666 → 1237–2012 | 0.81–0.94 |
+| Bolivia (3 cells, Santa Cruz, 2015–17) | −0.4 to 0.0 / 0.86 | **−2.7 to −3.2** / 0.84 | −0.5 to −0.2 / 0.90 | **983–1070 → 1340–1705** | **0.48–0.58** |
+
+DSSAT ran cleanly on all four smoke configs with this weather (exit 0, no errors). Mean yields
+were similar in the USA and Brazil. In Bolivia they diverged: for maize sown in 2015, POWER
+gives 3.9–5.7 t/ha and Open-Meteo 8.7–9.2 t/ha, because Open-Meteo has about twice the
+in-season rain. 2015–16 was a strong El Niño, so for ENSO work the choice of source matters.
+These are two reanalyses that disagree, and with no station data neither can be called
+correct. The Bolivian yields are uncalibrated in any case.
+
 ---
 
 ## Tests
@@ -195,7 +258,7 @@ It replaces `~/Claude/weathernext-data/wn2dssat` (imports change from `wn2dssat.
 .venv/bin/python -m pytest tests/weather -q    # offline: no POWER, BigQuery or CDS calls
 ```
 
-`test_power_offline.py` covers grid snapping, SRAD tile anchoring, the coordinate cache, date slicing, gap filling, the writer layout, an end-to-end offline run and legacy decoding. `test_weathernext_offline.py` is the former wn2dssat suite.
+`test_power_offline.py` covers grid snapping, SRAD tile anchoring, the coordinate cache, date slicing, gap filling, the writer layout, an end-to-end offline run and legacy decoding. `test_weathernext_offline.py` is the former wn2dssat suite. `test_openmeteo_offline.py` uses a fake client to cover the cost formula, snapping, the cache and resume, archive-lag handling and the budget guard.
 
 ## Format note: Bolivia smoke files
 

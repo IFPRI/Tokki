@@ -18,6 +18,8 @@ Worked through for a country with ISO3 `xxx` and ISO2 `XX`.
    `tokki.units.assign_region` (add the country's boundary defaults there) or inside your builder.
 6. **Soil.** `python -m tokki.soil.build_sol --input <table> --prefix XX --country XXX --out data/xxx/inputs/XX.SOL`.
 7. **Weather.** `python -m tokki.weather.power --iso3 xxx --cells <cells> --start ... --end ... --set <name>`.
+   Or use Open-Meteo (ERA5 reanalysis, needs `OM_API_KEY` in `.env`): `python -m tokki.weather.openmeteo`
+   with the same arguments. Run it with `--dry-run` first to see the API-call cost. See `tokki/weather/README.md`.
    If the season crosses 1 January, the weather must run one year past the last sowing year.
 8. **Cultivars.** Stamp per-cell cultivars (`tokki.cultivar.stamp_cultivars --iso3 xxx`), or add
    a country rule if the US rules don't apply (e.g. GDD to first frost in the tropics).
