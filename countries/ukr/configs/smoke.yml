@@ -1,0 +1,12 @@
+# 3-5 cell smoke test from tests/fixtures/ukr. Add it to tests/run_smoke.sh and
+# generate tests/expected/ukr.csv once its output has been checked.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-smoke
+numberOfThreads: 4
+firstPlantingYear: 2015
+numberOfYears: 3
+paths:
+  inputs: repo:tests/fixtures/ukr
+  weather: repo:tests/fixtures/ukr/weather
+  runsRoot: repo:runs/_smoke

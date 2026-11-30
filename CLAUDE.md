@@ -1,0 +1,20 @@
+# Tokki — notes for Claude Code sessions
+
+Multi-country gridded DSSAT. Read README.md and docs/conventions.md first.
+
+- **The repo is PUBLIC (github.com/jawoo/Tokki).** Never commit anything from `data/`, `.env`,
+  partner or survey data, internal project documents, or personal details. Bolivian material
+  is Internal Use and stays in `data/bol/`.
+- Paths: Python uses `tokki.paths`; configs use `paths:`. Never write `~/...` or `res/`.
+- Run the engine with `bin/tokki <config>`. Exit 2 means DSSAT failures. Check
+  `runs/.../.temp/error/`, not just whether a CSV appeared.
+- Any engine change: `tests/run_smoke.sh` must pass for every country before committing.
+- Engine sources: `App.java` is LF; `ConfigLoader.java`, `TokkiConfig.java` and several others
+  are CRLF. Preserve line endings when editing.
+- DSSAT `.SOL` is fixed-column. Edit by column position, never free text.
+- Cultivar rules exist in both `tokki/cultivar/cultivar_select.py` and `Utility.java`. Keep
+  them in step.
+- Python env: `.venv/bin/python` (`pip install -e '.[all]'`).
+- Data versioning: after rebuilding inputs, `python -m tokki.data_sync manifest <iso3>` and
+  commit the manifest. Pushing to Hugging Face publishes data, so ask first.
+- Brazil and Bolivia yields are NOT calibrated (US calibration). Don't present them as results.

@@ -10,3 +10,8 @@ paths:
   inputs: usa/inputs                          # $TOKKI_DATA/usa/inputs
   weather: usa/weather/1995-2025_usa-mzsb     # one .WTH per cell5m, all of CONUS
   calibration: countries/usa/calibration      # maize G2/G3, soybean per-MG LFMAX
+
+# Generated data (inputs, weather) is versioned on Hugging Face; see tokki/data_sync.py.
+# Derived from public sources only, so it may go to the public bucket.
+data:
+  public: true

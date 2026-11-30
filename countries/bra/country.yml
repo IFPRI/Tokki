@@ -17,3 +17,8 @@ paths:
   # Add countries/bra/calibration after this entry once Brazil has its own CULs.
   calibration:
     - countries/usa/calibration
+
+# Generated data (inputs, weather) is versioned on Hugging Face; see tokki/data_sync.py.
+# Derived from public sources only, so it may go to the public bucket.
+data:
+  public: true

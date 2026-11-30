@@ -1,0 +1,43 @@
+{
+  "bucket": "feedcomposer/tokki",
+  "inputs": {
+    "US.SOL": {
+      "sha256": "3e440b7b05544d94027578aa2e70b9a5938e9d927d7b8d6adb3519ff158a39e4",
+      "size": 52450987
+    },
+    "cell-gdd.csv": {
+      "sha256": "23528c1953ab956999a23c2b90be8aa8bbbcbfaebfcdd2c256954c3d1657dd77",
+      "size": 714223
+    },
+    "cell-region.csv": {
+      "sha256": "dbd669d75ba738710595bf3e38a08ca87236f177fafb64bd559de3418d0ae0e3",
+      "size": 703086
+    },
+    "new-us-cells.csv": {
+      "sha256": "f1e0eae571876623b6ea819f49daab7f02b047d8888b6f4d49115a728aefd3b1",
+      "size": 152180
+    },
+    "spam-cells-usa.csv": {
+      "sha256": "265ed87f197d3e48035666877d9276cce319e8daa3ce64a84e03ddcfdcbf2c89",
+      "size": 2448729
+    },
+    "unit-information-belttest.jsonl": {
+      "sha256": "ce37409ea3b6e99400122211db93dd4b4bf9b488916742f7e25e87f1ca651d31",
+      "size": 109996
+    },
+    "unit-information-cornbelt.jsonl": {
+      "sha256": "54858c004b52c064444468f30fb002e501932c68e41afce29dc07f4ab2c03560",
+      "size": 7652388
+    },
+    "unit-information-natval.jsonl": {
+      "sha256": "fb215f1301a5945eea3975bdd595aea116c3daf4c776157ef2fa97ddcf39768d",
+      "size": 744759
+    },
+    "unit-information.jsonl": {
+      "sha256": "ac189971ed99a9f8352eed0e8647a3f331048b6fe6eaeff81c823d4e5fbe062e",
+      "size": 22201669
+    }
+  },
+  "iso3": "usa",
+  "weather": {}
+}

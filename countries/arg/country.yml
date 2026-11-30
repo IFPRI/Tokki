@@ -1,0 +1,27 @@
+# Argentina — country-level settings. SKELETON: inputs not built yet.
+# Southern hemisphere: soybean/maize seasons cross 1 January (docs/conventions.md).
+# Region configs in configs/ extend this. See docs/adding-a-country.md.
+extends: ../defaults.yml
+
+countryCode: ARG            # ISO3, upper case
+soilFileName: AR.SOL        # 2-letter prefix of every soilProfileId (docs/conventions.md)
+firstPlantingYear: 1995
+numberOfYears: 30           # if the season crosses 1 Jan, weather must run one year past the last sowing year
+plantingDateOptions:
+  useFixedPlantingDate: 0
+  fixedPlantingDate: 135    # fallback median sowing DOY; keep <= 335
+latBandSize: 1
+
+paths:
+  inputs: arg/inputs                         # under $TOKKI_DATA
+  weather: arg/weather/1995-2025_arg-crops   # under $TOKKI_DATA
+  # Calibration overlays, later wins. Start from the US calibration and say so;
+  # add countries/arg/calibration after it once this country is calibrated.
+  calibration:
+    - countries/usa/calibration
+
+# Data publication: generated inputs/weather go to the PUBLIC Hugging Face bucket only with
+# `public: true`. For data that is not cleared for publication, set a private bucket instead.
+# data:
+#   public: true
+#   bucket: <namespace>/<private-bucket>

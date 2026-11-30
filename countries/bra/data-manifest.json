@@ -1,0 +1,23 @@
+{
+  "bucket": "feedcomposer/tokki",
+  "inputs": {
+    "BR.SOL": {
+      "sha256": "b3e5fb2bd3913db4b5fbd5a5b944474ea39f9837860cf42d5d59bece5f3f9f38",
+      "size": 20051957
+    },
+    "cell-region.csv": {
+      "sha256": "495b3c368c296c039fa5f3173d70a265a5bce04362947c6df5bcd793d36cae58",
+      "size": 295191
+    },
+    "spam-cells-bra.csv": {
+      "sha256": "941f664a9b069456c585405baab34614cbbd64d50372a30c24bdb0b00bf65e92",
+      "size": 2385059
+    },
+    "unit-information-brazil-core.jsonl": {
+      "sha256": "1ac7e835805a7f2eeaeb981051b43cf0a8dd3f356d74038ef76af12ced92d032",
+      "size": 10567231
+    }
+  },
+  "iso3": "bra",
+  "weather": {}
+}

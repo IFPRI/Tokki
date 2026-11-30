@@ -1,0 +1,8 @@
+# Named modelling regions (lists of ADM1 codes as they appear in cell-region.csv).
+country: UA            # ISO2 code used in cell-region.csv
+soil_file: UA.SOL
+regions: {}
+#  core:
+#    adm1: [A1, A2]
+#    description: >-
+#      What the region covers and why (share of national area, cell count).

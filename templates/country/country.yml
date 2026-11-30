@@ -1,0 +1,26 @@
+# <Country name> — country-level settings. Region configs in configs/ extend this.
+# Copy of templates/country/country.yml; see docs/adding-a-country.md.
+extends: ../defaults.yml
+
+countryCode: XXX            # ISO3, upper case
+soilFileName: XX.SOL        # 2-letter prefix of every soilProfileId (docs/conventions.md)
+firstPlantingYear: 1995
+numberOfYears: 30           # if the season crosses 1 Jan, weather must run one year past the last sowing year
+plantingDateOptions:
+  useFixedPlantingDate: 0
+  fixedPlantingDate: 135    # fallback median sowing DOY; keep <= 335
+latBandSize: 1
+
+paths:
+  inputs: xxx/inputs                         # under $TOKKI_DATA
+  weather: xxx/weather/1995-2025_xxx-crops   # under $TOKKI_DATA
+  # Calibration overlays, later wins. Start from the US calibration and say so;
+  # add countries/xxx/calibration after it once this country is calibrated.
+  calibration:
+    - countries/usa/calibration
+
+# Data publication: generated inputs/weather go to the PUBLIC Hugging Face bucket only with
+# `public: true`. For data that is not cleared for publication, set a private bucket instead.
+# data:
+#   public: true
+#   bucket: <namespace>/<private-bucket>
