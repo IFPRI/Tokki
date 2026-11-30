@@ -23,7 +23,8 @@ weathernext = [
     "netcdf4>=1.6",
 ]
 hf = ["huggingface_hub>=0.25"]
-all = ["tokki[geo,analysis,weathernext,hf]"]
+dev = ["pytest>=8"]
+all = ["tokki[geo,analysis,weathernext,hf,dev]"]
 
 [project.scripts]
 wn2dssat = "tokki.weather.weathernext.__main__:main"
