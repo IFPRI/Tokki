@@ -34,10 +34,16 @@
       "size": 744759
     },
     "unit-information.jsonl": {
-      "sha256": "ac189971ed99a9f8352eed0e8647a3f331048b6fe6eaeff81c823d4e5fbe062e",
-      "size": 22201669
+      "sha256": "fdab6d49f0f1b0de8680465b159f71e454d27c1675833a72831b8fb8f8450ea4",
+      "size": 22200355
     }
   },
   "iso3": "usa",
-  "weather": {}
+  "weather": {
+    "1995-2025_usa-mzsb": {
+      "files": 51469,
+      "zip_sha256": "d799d8087ebeb67cf94e656300255a6bb12287425e388864e60f684f58d1fd8e",
+      "zip_size": 5086068485
+    }
+  }
 }
