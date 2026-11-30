@@ -2,7 +2,7 @@
 
 Multi-country gridded DSSAT. Read README.md and docs/conventions.md first.
 
-- **The repo is PUBLIC (github.com/jawoo/Tokki).** Never commit anything from `data/`, `.env`,
+- **The repo is PUBLIC (github.com/IFPRI/Tokki).** Never commit anything from `data/`, `.env`,
   partner or survey data, internal project documents, or personal details. Bolivian internal
   documents and partner data are Internal Use and stay in `data/bol/{docs,raw,derived}`
   (Bolivian code, configs and generated model inputs are public).
