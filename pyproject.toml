@@ -3,6 +3,8 @@ name = "tokki"
 version = "0.2.0"
 description = "Tokki multi-country gridded DSSAT crop modelling — shared Python tools"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
@@ -30,7 +32,7 @@ all = ["tokki[geo,analysis,weathernext,hf,dev]"]
 wn2dssat = "tokki.weather.weathernext.__main__:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
