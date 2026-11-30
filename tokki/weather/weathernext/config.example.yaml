@@ -1,0 +1,87 @@
+# ---------------------------------------------------------------------------
+# WeatherNext -> DSSAT configuration (wn2dssat).  Copy to a config.yaml outside git
+# (or keep it local) and edit.  All times are UTC.
+#
+# Data source: the WeatherNext 2 *ensemble-mean* BigQuery table (Analytics Hub
+# listing "WeatherNext 2 Mean Forecasts").  We use the mean table (not the
+# 50-member table) because point queries on it are ~40x cheaper (~3 GB/day vs
+# ~128 GB/day) and the mean is exactly the deterministic series DSSAT needs.
+# ---------------------------------------------------------------------------
+
+bigquery:
+  project: null                    # your GCP project id (billing + query runner);
+                                   # null -> $GOOGLE_CLOUD_PROJECT (e.g. from the repo .env)
+  dataset: weathernext_mean        # linked dataset created when you subscribed
+  table: weathernext_2_0_0_mean    # the mean forecast table
+  location: US
+  # Optional hard ceiling (GB) on any single query's *estimated* bytes. Leave null
+  # to let the pipeline auto-size a runaway backstop per query. NOTE: BigQuery's
+  # estimate ignores geo-cluster pruning (~15 GB/day), but ACTUAL billing is ~100x
+  # lower (~0.15 GB/day) — a full season typically bills only a few GB. Set this
+  # only if you want to force-abort queries whose estimate exceeds a fixed budget.
+  max_gb_billed: null
+
+# Nested-schema field paths (verified against the live table). Change only if
+# Google alters the schema.
+schema:
+  init_time: init_time             # TIMESTAMP, table is DAY-partitioned on this
+  geography: geography             # GEOGRAPHY grid-cell point, table clustered on this
+  forecast_array: forecast         # REPEATED record of lead steps
+  forecast_time: time              # forecast.time  -> valid time (TIMESTAMP)
+  forecast_hours: hours            # forecast.hours -> lead hours (INTEGER)
+  history_lead_hours: 6            # shortest available lead (lead 0 does not exist);
+                                   # used as the "analysis/nowcast" for past days
+  vars:
+    t2m: "2m_temperature"                       # Kelvin
+    precip: "total_precipitation_6hr"           # metres per 6 h
+    u10: "10m_u_component_of_wind"              # m/s
+    v10: "10m_v_component_of_wind"              # m/s
+
+run:
+  season_start: "2026-07-10"       # first day of the daily record (UTC date)
+  forecast_horizon_days: 15        # 1..15; forecast portion beyond "today"
+  as_of: null                      # "YYYY-MM-DD" for reproducible runs, or null = today
+  include_wind: true               # write WIND column (set false to ~halve query bytes)
+  output_dir: ./out
+
+# Solar radiation is NOT in WeatherNext 2.
+#   method: nasa_power  -> observed NASA POWER SRAD (MJ/m2/day) where available,
+#                          falling back to `fallback` for recent/forecast days
+#                          POWER does not yet cover (POWER lags ~4-7 days).
+#   method: hargreaves / bristow_campbell -> temperature-based estimate only.
+srad:
+  method: nasa_power
+  fallback: hargreaves             # used for days NASA POWER lacks (also on API failure)
+  hargreaves_krs: 0.16             # ~0.16 interior, ~0.19 coastal
+  bristow_campbell: { A: 0.75, B: 0.10, C: 2.0 }
+  nasa_power:
+    parameter: ALLSKY_SFC_SW_DWN   # all-sky surface shortwave down
+    community: AG
+
+# Optional C3S seasonal tier (Copernicus CDS) — extends the file past WeatherNext's
+# 15-day horizon using ECMWF SEAS5 as a DETERMINISTIC ENSEMBLE MEAN. Coarse (~1 deg)
+# and probabilistic in nature; SRAD for these days comes from C3S (not NASA POWER).
+# Requires ~/.cdsapirc and a one-time licence acceptance for the dataset.
+seasonal:
+  enabled: true
+  dataset: seasonal-original-single-levels
+  originating_centre: ecmwf
+  system: "51"                     # ECMWF SEAS5
+  init: null                       # "YYYY-MM-01" or null = latest monthly init <= as_of
+  end: "2026-12-31"                # last date to include (SEAS5 reaches ~215 d from init)
+  data_format: netcdf
+  area_pad: 1.0                    # degrees around the point to subset for download
+  vars:
+    t2m: 2m_temperature
+    precip: total_precipitation
+    ssrd: surface_solar_radiation_downwards
+    u10: 10m_u_component_of_wind
+    v10: 10m_v_component_of_wind
+
+# One entry per site. elev metres (omit -> -99). wsta = 4-char DSSAT station code.
+sites:
+  - name: Nairobi_trial
+    wsta: NAIR
+    lat: -1.286
+    lon: 36.817
+    elev: 1795

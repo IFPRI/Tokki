@@ -65,3 +65,18 @@ cross-product of all flagged cultivars.
 
 `analysis/` compares runs with USDA NASS county and state yields. See `analysis/README.md`.
 Legacy analysis outputs (v2–v7, national) are in `runs/usa/legacy/`.
+
+## Known data issues (2026-11-30)
+
+- **4 south-Texas cells have no solar radiation** in `1995-2025_usa-mzsb` (3323070, 3318749,
+  3318750, 3318751): SRAD = -99 on every day. The old generator anchored SRAD tiles on the
+  temperature grid, so their 1° SRAD point (25.5°N) fell outside every tile. `tokki.weather.power`
+  fixes this. Regenerating these 4 files gives full SRAD and identical TMAX/TMIN/RAIN. Not yet
+  applied, because it changes the published weather set.
+- About 1,900 cells have a few genuine POWER gap days written as -99. `--fill-gaps N`
+  interpolates them; it is off by default to keep files identical to the published set.
+- The 3,766 cells added in the 2026 re-base carry a header elevation copied from their donor
+  cell, by a step that is not in the generator (see `tokki/weather/README.md`).
+- `python -m tokki.cultivar.compute_gdd --validate` shows a +22.5 GDD bias against the stored
+  `cell-gdd.csv`. The pre-refactor script gives the same number, so the table and the weather
+  have drifted apart since the script's docstring was written.

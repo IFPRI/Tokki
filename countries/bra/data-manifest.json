@@ -19,5 +19,11 @@
     }
   },
   "iso3": "bra",
-  "weather": {}
+  "weather": {
+    "1995-2025_bra-mzsb": {
+      "files": 19678,
+      "zip_sha256": "d7ad3b8222ca81cf5654202eb60604c34841e24ee848c2ad45699a8fe0d81b46",
+      "zip_size": 1886667091
+    }
+  }
 }

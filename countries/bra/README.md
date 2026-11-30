@@ -26,7 +26,7 @@ python -m tokki.spam.spam_cells --iso3 BRA --harvested <spam harvested-area dir>
 python countries/bra/prep/build_brazil_input.py --region brazil-core
 python -m tokki.soil.build_sol --input data/bra/inputs/unit-information-brazil-core.jsonl \
     --prefix BR --country BRA --out data/bra/inputs/BR.SOL        # needs rasterio + network
-python -m tokki.weather.power --iso3 bra --cells data/bra/inputs/spam-cells-bra.csv --start 1995 --end 2025 --set 1995-2025_bra-mzsb
+python -m tokki.weather.power --iso3 bra --cells data/bra/inputs/unit-information-brazil-core.jsonl --start 1995 --end 2025 --set 1995-2025_bra-mzsb
 python -m tokki.data_sync manifest bra --weather 1995-2025_bra-mzsb
 ```
 
