@@ -17,7 +17,7 @@ Bucket layout:
     <bucket>/<iso3>/weather/<set>.zip        one zip per weather set (tens of thousands
                                              of small .WTH files)
 
-The default bucket (feedcomposer/tokki) is PUBLIC. Countries whose data is not
+The default bucket (CGIAR/tokki-data, formerly feedcomposer/tokki) is PUBLIC. Countries whose data is not
 cleared for publication must set `data.bucket` to a private bucket in their
 country.yml, or push is refused. raw/, docs/ and cache/ are never synced.
 Requires the `hf` CLI (pip install -e '.[hf]') and `hf auth login` for push.
@@ -37,8 +37,8 @@ import yaml
 
 from tokki import paths
 
-DEFAULT_BUCKET = "feedcomposer/tokki"
-PUBLIC_BUCKETS = {"feedcomposer/tokki"}
+DEFAULT_BUCKET = "CGIAR/tokki-data"
+PUBLIC_BUCKETS = {"CGIAR/tokki-data", "feedcomposer/tokki"}
 INPUT_PATTERNS = ("*.SOL", "*.jsonl", "*.csv")
 
 

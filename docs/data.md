@@ -1,7 +1,7 @@
 # Data tree
 
 `data/` (or `$TOKKI_DATA`) is not in git. Generated inputs and weather are versioned on the
-Hugging Face bucket `feedcomposer/tokki` (public) via `tokki.data_sync`. Each country's
+Hugging Face bucket `CGIAR/tokki-data` (public; moved from `feedcomposer/tokki` on 2026-11-30) via `tokki.data_sync`. Each country's
 `data-manifest.json` (tracked) pins the exact files a commit expects.
 
 ```

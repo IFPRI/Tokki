@@ -1,5 +1,5 @@
 {
-  "bucket": "feedcomposer/tokki",
+  "bucket": "CGIAR/tokki-data",
   "inputs": {
     "BR.SOL": {
       "sha256": "b3e5fb2bd3913db4b5fbd5a5b944474ea39f9837860cf42d5d59bece5f3f9f38",
