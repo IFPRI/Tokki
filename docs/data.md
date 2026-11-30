@@ -25,7 +25,7 @@ What may be published:
 | Country | Inputs and weather | raw/, docs/ |
 |---|---|---|
 | usa, bra | public bucket (`data: {public: true}`) | never synced |
-| bol | **Internal Use**: private bucket only; `data_sync` refuses the public one | never synced |
+| bol | public bucket (`data: {public: true}`) | never synced: internal docs and partner data stay local |
 | arg, ukr | decide when the data sources are known | never synced |
 
 Commands:

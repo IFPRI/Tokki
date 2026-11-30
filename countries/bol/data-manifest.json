@@ -1,0 +1,21 @@
+{
+  "bucket": "feedcomposer/tokki",
+  "inputs": {
+    "BO.SOL": {
+      "sha256": "def4f5e4c6b81f31b850d2ef7c129e52851662f89a8adbad2dbd6643cd7e93f0",
+      "size": 3135
+    },
+    "unit-information-smoke.jsonl": {
+      "sha256": "9e864a81964c724a3daf8d25666319d8bb728fe3fc56c1c1233fb8a617156291",
+      "size": 1232
+    }
+  },
+  "iso3": "bol",
+  "weather": {
+    "smoke": {
+      "files": 3,
+      "zip_sha256": "1157d75ff5e2b14e63082e74c32ebbc0bd2680547cd80e2551467adbda4c165a",
+      "zip_size": 29733
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Bolivia hindcast: sowing years 1983..2024 (42 campaigns, matching the INE
+# "Año Agrícola" series 1983-84 -> 2024-25). Weather must run through 2025.
+# Inputs not built yet (BO.SOL / unit-information / weather are placeholders).
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information
+firstPlantingYear: 1983
+numberOfYears: 42
+paths:
+  weather: bol/weather/1983-2026_bol-5crop

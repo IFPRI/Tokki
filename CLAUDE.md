@@ -3,8 +3,9 @@
 Multi-country gridded DSSAT. Read README.md and docs/conventions.md first.
 
 - **The repo is PUBLIC (github.com/jawoo/Tokki).** Never commit anything from `data/`, `.env`,
-  partner or survey data, internal project documents, or personal details. Bolivian material
-  is Internal Use and stays in `data/bol/`.
+  partner or survey data, internal project documents, or personal details. Bolivian internal
+  documents and partner data are Internal Use and stay in `data/bol/{docs,raw,derived}`
+  (Bolivian code, configs and generated model inputs are public).
 - Paths: Python uses `tokki.paths`; configs use `paths:`. Never write `~/...` or `res/`.
 - Run the engine with `bin/tokki <config>`. Exit 2 means DSSAT failures. Check
   `runs/.../.temp/error/`, not just whether a CSV appeared.

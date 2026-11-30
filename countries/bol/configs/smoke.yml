@@ -1,0 +1,13 @@
+# 3-cell Bolivia smoke test (tests/fixtures/bol): Santa Cruz cells, soya verano +
+# maíz, real NASA POWER weather 2015-2017, PLACEHOLDER soils. Run by tests/run_smoke.sh.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-smoke
+numberOfThreads: 4
+limitForDebugging: 20
+firstPlantingYear: 2015
+numberOfYears: 2
+paths:
+  inputs: repo:tests/fixtures/bol
+  weather: repo:tests/fixtures/bol/weather
+  runsRoot: repo:runs/_smoke

@@ -1,0 +1,21 @@
+# Bolivia — country-level settings. Season crosses 1 January: see docs/conventions.md.
+extends: ../defaults.yml
+
+countryCode: BOL
+soilFileName: BO.SOL   # base name must match the soilProfileId prefix (BO########)
+plantingDateOptions:
+  useFixedPlantingDate: 0   # keep 0: the rainfall-onset scan carries year-to-year
+  fixedPlantingDate: 320    # weather signal into sowing date; 320 = 16 Nov
+latBandSize: 1              # Bolivia spans roughly 10-23 S
+
+paths:
+  inputs: bol/inputs
+  # NOT calibrated for Bolivia: inherits the US calibration (maize runs far too high).
+  calibration:
+    - countries/usa/calibration
+
+# Generated model inputs and weather are public (Hugging Face, see tokki/data_sync.py).
+# Internal project documents and partner data stay local in data/bol/{docs,raw,derived}
+# and are never synced.
+data:
+  public: true
