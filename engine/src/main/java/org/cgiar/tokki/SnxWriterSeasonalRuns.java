@@ -8,9 +8,9 @@ import java.util.TreeMap;
 // SnxWriterSeasonalRuns class
 public class SnxWriterSeasonalRuns 
 {
-    static DecimalFormat dfTT    = new DecimalFormat("00");
-    static DecimalFormat dfDDD   = new DecimalFormat("000");
-    static DecimalFormat dfXYCRD = new DecimalFormat("+000.00;-000.00");
+    static final ThreadSafeFormat dfTT    = new ThreadSafeFormat("00");
+    static final ThreadSafeFormat dfDDD   = new ThreadSafeFormat("000");
+    static final ThreadSafeFormat dfXYCRD = new ThreadSafeFormat("+000.00;-000.00");
 
     /**
      * V6 (6-leaf) date for the N sidedress, expressed as a fraction of the

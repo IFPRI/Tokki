@@ -1,4 +1,4 @@
-# Ukraine — country-level settings. SKELETON: inputs not built yet.
+# Ukraine — country-level settings. Winter wheat, all of Ukraine (RDA study area).
 # Winter wheat (sown Sep-Oct, harvested Jul) crosses 1 January (docs/conventions.md).
 # Region configs in configs/ extend this. See docs/adding-a-country.md.
 extends: ../defaults.yml
@@ -6,22 +6,23 @@ extends: ../defaults.yml
 countryCode: UKR            # ISO3, upper case
 soilFileName: UA.SOL        # 2-letter prefix of every soilProfileId (docs/conventions.md)
 firstPlantingYear: 1995
-numberOfYears: 30           # if the season crosses 1 Jan, weather must run one year past the last sowing year
+numberOfYears: 30           # sowing years 1995-2024; winter wheat crosses 1 Jan, weather runs to 2025
 plantingDateOptions:
   useFixedPlantingDate: 0
-  fixedPlantingDate: 135    # fallback median sowing DOY; keep <= 335
+  fixedPlantingDate: 268    # fallback median sowing DOY (late Sep)
 latBandSize: 1
 
 paths:
   inputs: ukr/inputs                         # under $TOKKI_DATA
-  weather: ukr/weather/1995-2025_ukr-crops   # under $TOKKI_DATA
-  # Calibration overlays, later wins. Start from the US calibration and say so;
-  # add countries/ukr/calibration after it once this country is calibrated.
+  weather: ukr/weather/1995-2025_ukr-wh   # under $TOKKI_DATA
+  # NOT calibrated for Ukraine. Wheat uses the stock WHCER048.CUL (NEWTON); the US
+  # overlay only touches maize and soybean. Add countries/ukr/calibration after it.
   calibration:
     - countries/usa/calibration
 
 # Data publication: generated inputs/weather go to the PUBLIC Hugging Face bucket only with
 # `public: true`. For data that is not cleared for publication, set a private bucket instead.
-# data:
-#   public: true
-#   bucket: <namespace>/<private-bucket>
+# Derived from public sources only (MapSPAM, SoilGrids, NASA POWER), so it may go
+# to the public bucket.
+data:
+  public: true

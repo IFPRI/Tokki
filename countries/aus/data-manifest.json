@@ -1,0 +1,33 @@
+{
+  "bucket": "CGIAR/tokki-data",
+  "inputs": {
+    "AU.SOL": {
+      "sha256": "1f6e336372001b1ae4c1c2df2f3345d54b4ccd1792c65a7f33cde17e118f1725",
+      "size": 13738970
+    },
+    "AU.SOL.donors.csv": {
+      "sha256": "bf9c500c283be7262d7a9c11cfe84ba5ed3545fff9b341e72d3f458275a441ff",
+      "size": 119
+    },
+    "cell-region.csv": {
+      "sha256": "8bbc8a18b8e4be1e1f793fdc369ce49302c330c05ad7389388f33c34b6bb5470",
+      "size": 88533
+    },
+    "spam-cells-aus-wh.csv": {
+      "sha256": "8c381b290e316aaa85700a66512718a18e7fcd876ac05d1ee670bfc095a8bec3",
+      "size": 280327
+    },
+    "unit-information-australia.jsonl": {
+      "sha256": "6b018c8ba392fbbfd86d88cacc13bdf1fc9d7978ec9639d79c3bc9d62b003981",
+      "size": 1872099
+    }
+  },
+  "iso3": "aus",
+  "weather": {
+    "1995-2025_aus-wh": {
+      "files": 5689,
+      "zip_sha256": "27563541196730e25a358d86840d69cba788ab687bba798c6616c4b17b2736cc",
+      "zip_size": 538369752
+    }
+  }
+}

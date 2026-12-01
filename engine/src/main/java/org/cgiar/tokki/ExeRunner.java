@@ -11,7 +11,7 @@ import java.util.Date;
 // ExeRunner class
 public class ExeRunner 
 {
-    static DecimalFormat dfTT  = new DecimalFormat("00");
+    static final ThreadSafeFormat dfTT  = new ThreadSafeFormat("00");
 
     // Run DSSAT
     public static int dscsm048_flowering(int threadID, String runMode)

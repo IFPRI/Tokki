@@ -5,13 +5,17 @@ DSSAT over thousands of 5-arcminute grid cells in parallel. A shared Python pack
 inputs (weather, soil, MapSPAM cells, management, cultivars) and analyses the outputs. Each
 country adds only its own data rules, configs and calibration.
 
-| Country | Folder | Status |
-|---|---|---|
-| USA | `countries/usa` | Corn Belt production runs; calibrated maize/soybean; validated against NASS |
-| Brazil | `countries/bra` | Core 5 states incl. safrinha (`MZ2`); runs end to end, **not yet calibrated** |
-| Bolivia | `countries/bol` | Smoke test passes; production inputs not built yet |
-| Argentina | `countries/arg` | Skeleton |
-| Ukraine | `countries/ukr` | Skeleton |
+| Country | Folder | Crops | Status |
+|---|---|---|---|
+| USA | `countries/usa` | maize, soybean, wheat | Maize/soybean calibrated and validated against NASS (Corn Belt, 12-state RDA area); winter wheat in 15 states **not calibrated** |
+| Brazil | `countries/bra` | maize (incl. safrinha `MZ2`), soybean | National and core-5-state tables; runs end to end, **not calibrated** |
+| Argentina | `countries/arg` | maize (`MZ`, late `MZ2`), soybean (`SB`, second `SB2`) | National table; runs end to end, **not calibrated** |
+| Australia | `countries/aus` | wheat | National table; runs end to end, **not calibrated** |
+| Ukraine | `countries/ukr` | winter wheat | National table; runs end to end, **not calibrated** |
+| Bolivia | `countries/bol` | soybean, maize | Smoke test passes; separate project |
+
+The RDA study area (three crops, five countries) is described in
+[docs/rda-study-area.md](docs/rda-study-area.md).
 
 ## Layout
 

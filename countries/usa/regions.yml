@@ -13,3 +13,15 @@ regions:
       narrowest common delineation: the four 'I' states plus Missouri, Nebraska and
       Minnesota. 14,954 cells in MapSPAM 2020 V2r2, holding 63.5% of US maize and
       58.6% of US soybean area in ~32% of the CONUS grid cells.
+  usa-mzsb:
+    adm1: [ND, MN, WI, SD, IA, NE, KS, MO, AR, IL, IN, OH]
+    description: >-
+      RDA study area for maize and soybean (2026-11-30): twelve states, cut from the
+      CONUS table with `python -m tokki.units.subset_region usa-mzsb`.
+  usa-wheat:
+    agronomy: prep/wheat_agronomy.py
+    adm1: [WA, KS, OK, CO, MT, TX, OH, IL, IN, MI, WI, OR, SD, ID, NE]
+    description: >-
+      RDA study area for wheat (2026-11-30): fifteen states, every cell with at least
+      25 ha of wheat in MapSPAM 2020 V2r2, all modelled as winter wheat. Built with
+      `python -m tokki.units.build_units usa-wheat`.

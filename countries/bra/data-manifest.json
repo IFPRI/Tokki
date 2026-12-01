@@ -2,12 +2,16 @@
   "bucket": "CGIAR/tokki-data",
   "inputs": {
     "BR.SOL": {
-      "sha256": "b3e5fb2bd3913db4b5fbd5a5b944474ea39f9837860cf42d5d59bece5f3f9f38",
-      "size": 20051957
+      "sha256": "54d62ddba87e72c598ef97497b20baf398901546726e25fd112df539ffc15aea",
+      "size": 108327275
+    },
+    "BR.SOL.donors.csv": {
+      "sha256": "fffe181abbe397f582604390716dc3b4795d23a70c96629d7b233b8d872b4536",
+      "size": 653
     },
     "cell-region.csv": {
-      "sha256": "495b3c368c296c039fa5f3173d70a265a5bce04362947c6df5bcd793d36cae58",
-      "size": 295191
+      "sha256": "21806a65b683ff6a87ea87b7d7b6ab6f6549faaeafa38a7d8fc954dd6e3bf43f",
+      "size": 672861
     },
     "spam-cells-bra.csv": {
       "sha256": "941f664a9b069456c585405baab34614cbbd64d50372a30c24bdb0b00bf65e92",
@@ -16,14 +20,18 @@
     "unit-information-brazil-core.jsonl": {
       "sha256": "1ac7e835805a7f2eeaeb981051b43cf0a8dd3f356d74038ef76af12ced92d032",
       "size": 10567231
+    },
+    "unit-information-brazil.jsonl": {
+      "sha256": "7d30bcf8fac832bd1a213f4d458b9d02c0bfc32ef2a65bf4e8badb3360281d06",
+      "size": 22990758
     }
   },
   "iso3": "bra",
   "weather": {
     "1995-2025_bra-mzsb": {
-      "files": 19678,
-      "zip_sha256": "d7ad3b8222ca81cf5654202eb60604c34841e24ee848c2ad45699a8fe0d81b46",
-      "zip_size": 1886667091
+      "files": 45954,
+      "zip_sha256": "18438de908bdda74cc351e835fc435bff953f4fb745da96ca07159c5dc1f31c0",
+      "zip_size": 4353477406
     }
   }
 }

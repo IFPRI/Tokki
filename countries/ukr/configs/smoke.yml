@@ -1,5 +1,7 @@
-# 3-5 cell smoke test from tests/fixtures/ukr. Add it to tests/run_smoke.sh and
-# generate tests/expected/ukr.csv once its output has been checked.
+# 3-cell Ukraine winter wheat smoke test (tests/fixtures/ukr): one cell each in
+# Kyiv oblast (Polissia/west zone), Poltava (Forest-Steppe) and Odesa (Steppe).
+# Sowing years 2015-2017; weather runs to 2018 because the season crosses 1 January.
+# Run by tests/run_smoke.sh.
 extends: ../country.yml
 
 tableNameUnitInformation: unit-information-smoke

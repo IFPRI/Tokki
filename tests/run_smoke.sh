@@ -9,9 +9,13 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
 declare -A CFG=( [usa]=countries/usa/configs/smoke.yml
                  [usa-slot]=countries/usa/configs/smoke-slot.yml
+                 [usa-wheat]=countries/usa/configs/smoke-wheat.yml
                  [bra]=countries/bra/configs/smoke.yml
-                 [bol]=countries/bol/configs/smoke.yml )
-NAMES=("$@"); [[ ${#NAMES[@]} -eq 0 ]] && NAMES=(usa usa-slot bra bol)
+                 [bol]=countries/bol/configs/smoke.yml
+                 [arg]=countries/arg/configs/smoke.yml
+                 [aus]=countries/aus/configs/smoke.yml
+                 [ukr]=countries/ukr/configs/smoke.yml )
+NAMES=("$@"); [[ ${#NAMES[@]} -eq 0 ]] && NAMES=(usa usa-slot usa-wheat bra bol arg aus ukr)
 bin/tokki build >/dev/null || exit 1
 fail=0; mkdir -p runs/_smoke/logs
 for n in "${NAMES[@]}"; do

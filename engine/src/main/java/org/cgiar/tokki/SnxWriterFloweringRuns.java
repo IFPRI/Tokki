@@ -6,8 +6,8 @@ import java.text.DecimalFormat;
 // SnxWriterFloweringRuns class
 public class SnxWriterFloweringRuns 
 {
-    static DecimalFormat dfTT  = new DecimalFormat("00");
-    static DecimalFormat dfDDD  = new DecimalFormat("000");
+    static final ThreadSafeFormat dfTT  = new ThreadSafeFormat("00");
+    static final ThreadSafeFormat dfDDD  = new ThreadSafeFormat("000");
 
     public static void runningTreatmentPackages(
             int threadID,

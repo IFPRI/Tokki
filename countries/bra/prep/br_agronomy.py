@@ -195,3 +195,68 @@ def slots_for(uf):
     if PLANTING_DOY[uf].get("MZ2") is not None:
         slots.append("MZ2")
     return slots
+
+
+# ===========================================================================
+# NATIONAL EXTENSION (2026-11-30): the other 22 UFs
+# ===========================================================================
+# The RDA study area became all of Brazil, so every UF with MapSPAM maize or
+# soybean needs values. The five core states above are unchanged. The values
+# below are coarser than the core ones: one judgement per UF from the CONAB
+# crop calendar (Calendario de Plantio e Colheita de Graos), CONAB 1a/2a safra
+# area series and Embrapa regional guidance, rounded. Most of these states hold
+# little of the national area, but MATOPIBA (MA, TO, PI, BA) and MG/SP do not,
+# and those are the entries worth refining first.
+#
+#   SB/MZ/MZ2  median sowing DOY (MZ2 None = no safrinha modelled)
+#   share      safrinha fraction of the state's maize area (CONAB, recent seasons)
+#   dens       plants/m2 for SB, MZ, MZ2
+#   mg         soybean maturity group
+#   cyc        maize cycle for MZ, MZ2
+#
+# Calendar notes. Roraima lies north of the equator and sows with its Apr-Sep
+# rains; Amapa and northeastern Para sow soy in Jan-Feb; the semi-arid
+# Northeast (CE, RN, PB, PE) sows maize at the Feb-Mar onset and Alagoas/Sergipe
+# with the Apr-Aug coastal rains. Those seasons do not cross 1 January.
+_NATIONAL = {
+    # North
+    "RO": dict(SB=290, MZ=300, MZ2=40,   share=0.85, dens=(28, 5.5, 5.0), mg=8, cyc=("MEDIUM", "SHORT")),
+    "AC": dict(SB=300, MZ=290, MZ2=None, share=0.0,  dens=(28, 5.0, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    "AM": dict(SB=300, MZ=300, MZ2=None, share=0.0,  dens=(28, 5.0, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    "RR": dict(SB=130, MZ=135, MZ2=None, share=0.0,  dens=(28, 5.5, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    "PA": dict(SB=330, MZ=335, MZ2=40,   share=0.50, dens=(28, 5.5, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    "AP": dict(SB=15,  MZ=15,  MZ2=None, share=0.0,  dens=(28, 5.0, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    "TO": dict(SB=305, MZ=315, MZ2=45,   share=0.60, dens=(28, 5.5, 5.0), mg=8, cyc=("MEDIUM", "SHORT")),
+    # Northeast: MATOPIBA, then the semi-arid and coastal states
+    "MA": dict(SB=320, MZ=330, MZ2=40,   share=0.35, dens=(28, 5.5, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    "PI": dict(SB=325, MZ=335, MZ2=45,   share=0.30, dens=(28, 5.5, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    "BA": dict(SB=315, MZ=320, MZ2=45,   share=0.20, dens=(28, 6.0, 5.0), mg=8, cyc=("MEDIUM", "SHORT")),
+    "CE": dict(SB=45,  MZ=45,  MZ2=None, share=0.0,  dens=(28, 4.0, 4.0), mg=9, cyc=("SHORT", "SHORT")),
+    "RN": dict(SB=45,  MZ=45,  MZ2=None, share=0.0,  dens=(28, 4.0, 4.0), mg=9, cyc=("SHORT", "SHORT")),
+    "PB": dict(SB=45,  MZ=45,  MZ2=None, share=0.0,  dens=(28, 4.0, 4.0), mg=9, cyc=("SHORT", "SHORT")),
+    "PE": dict(SB=45,  MZ=45,  MZ2=None, share=0.0,  dens=(28, 4.0, 4.0), mg=9, cyc=("SHORT", "SHORT")),
+    "AL": dict(SB=140, MZ=140, MZ2=None, share=0.0,  dens=(28, 5.0, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    "SE": dict(SB=140, MZ=140, MZ2=None, share=0.0,  dens=(28, 5.0, 5.0), mg=9, cyc=("MEDIUM", "SHORT")),
+    # Southeast
+    "MG": dict(SB=300, MZ=295, MZ2=50,   share=0.35, dens=(28, 6.0, 5.0), mg=7, cyc=("MEDIUM", "SHORT")),
+    "SP": dict(SB=300, MZ=290, MZ2=50,   share=0.60, dens=(28, 6.0, 5.0), mg=7, cyc=("MEDIUM", "SHORT")),
+    "RJ": dict(SB=305, MZ=290, MZ2=None, share=0.0,  dens=(28, 5.5, 5.0), mg=7, cyc=("MEDIUM", "SHORT")),
+    "ES": dict(SB=305, MZ=290, MZ2=None, share=0.0,  dens=(28, 5.5, 5.0), mg=8, cyc=("MEDIUM", "SHORT")),
+    # South and Center-West
+    "SC": dict(SB=315, MZ=260, MZ2=None, share=0.0,  dens=(32, 6.5, 5.0), mg=5, cyc=("LONG", "SHORT")),
+    "DF": dict(SB=295, MZ=300, MZ2=45,   share=0.70, dens=(28, 5.5, 5.0), mg=7, cyc=("MEDIUM", "SHORT")),
+}
+for _uf, _v in _NATIONAL.items():
+    assert _uf not in PLANTING_DOY, f"{_uf} is a core state; edit it above instead"
+    PLANTING_DOY[_uf] = {"SB": _v["SB"], "MZ": _v["MZ"], "MZ2": _v["MZ2"]}
+    MZ2_SHARE[_uf] = _v["share"]
+    DENSITY[_uf] = dict(zip(("SB", "MZ", "MZ2"), (float(d) for d in _v["dens"])))
+    SOY_MATURITY_GROUP[_uf] = _v["mg"]
+    MAIZE_CYCLE[_uf] = {"MZ": _v["cyc"][0], "MZ2": _v["cyc"][1]}
+
+SPAM_ADM1_TO_UF.update({
+    "Acre": "AC", "Alagoas": "AL", "Amapa": "AP", "Amazonas": "AM", "Ceara": "CE",
+    "Espirito Santo": "ES", "Para": "PA", "Paraiba": "PB", "Pernambuco": "PE",
+    "Rio De Janeiro": "RJ", "Rio Grande Do Norte": "RN", "Rondonia": "RO",
+    "Roraima": "RR", "Sergipe": "SE",
+})

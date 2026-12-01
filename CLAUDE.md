@@ -18,4 +18,5 @@ Multi-country gridded DSSAT. Read README.md and docs/conventions.md first.
 - Python env: `.venv/bin/python` (`pip install -e '.[all]'`).
 - Data versioning: after rebuilding inputs, `python -m tokki.data_sync manifest <iso3>` and
   commit the manifest. Pushing to Hugging Face publishes data, so ask first.
-- Brazil and Bolivia yields are NOT calibrated (US calibration). Don't present them as results.
+- Only US maize/soybean is calibrated. Brazil, Argentina, Bolivia (US calibration) and all wheat
+  (stock CULs) are NOT calibrated. Don't present their yields as results.

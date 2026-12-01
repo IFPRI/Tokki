@@ -1,13 +1,16 @@
 # USA
 
 Maize (`MZ`) and soybean (`SB`) on the MapSPAM 2020 V2r2 cell set (46,867 CONUS cells), with
-management from USDA NASS, SSURGO and GAEZ. Calibrated against NASS county yields.
+management from USDA NASS, SSURGO and GAEZ. Calibrated against NASS county yields. Winter wheat
+(`WH`) in fifteen states was added on 2026-11-30 for the RDA study area (not calibrated).
 
 | Config | Cells | Scope |
 |---|---|---|
 | `configs/cornbelt.yml` | 14,954 | Core Corn Belt (IA IL IN OH MO NE MN): 63.5% of US maize, 58.6% of soybean area. **Default production run.** |
 | `configs/conus.yml` | 46,867 | Full CONUS, kept for national-scale validation |
-| `configs/smoke.yml`, `smoke-slot.yml` | 5 / 3 | Smoke tests (`tests/run_smoke.sh`) |
+| `configs/usa-mzsb.yml` | 26,322 | RDA maize/soybean area: ND MN WI SD IA NE KS MO AR IL IN OH (27.56 Mha MZ, 27.40 Mha SB) |
+| `configs/usa-wheat.yml` | 22,636 | RDA wheat area: WA KS OK CO MT TX OH IL IN MI WI OR SD ID NE, winter wheat, 10.70 Mha. **Not calibrated** |
+| `configs/smoke.yml`, `smoke-slot.yml`, `smoke-wheat.yml` | 5 / 3 / 3 | Smoke tests (`tests/run_smoke.sh`) |
 
 Read [PROVENANCE.md](PROVENANCE.md) for what the September 2026 MapSPAM 2020 re-base changed,
 and [constructing_unit-information.md](constructing_unit-information.md) for the provenance of
@@ -42,6 +45,26 @@ python -m tokki.data_sync manifest usa               # then commit the manifest 
 
 `prep/legacy/` is the original build from the wide NASS/MapSPAM CSV. Its source files are not
 available any more; it is kept as the record of how the first US table was made.
+
+## Wheat (added 2026-11-30)
+
+The wheat table is built fresh from MapSPAM 2020 V2r2, not from the survey-built maize/soybean
+record, by `python -m tokki.units.build_units usa-wheat --exclude countries/usa/excluded-cells.csv`
+with `prep/wheat_agronomy.py`:
+
+- **Sowing date:** NASS Crop Progress, median day of 50% planted 2010–2024, per state (DOY 262 WA
+  to 289 IL/IN). **N applied:** NASS Agricultural Chemical Use, winter wheat, mean of 2015–2024
+  surveys (IN and WI have none and take the eastern mean). Both are derived by
+  `prep/nass_wheat.py` into `prep/wheat-management.csv`.
+- **N recommended, plant population:** regional judgement values (Plains, PNW, East).
+- **Cultivar:** NEWTON (IB0488, Kansas hard red winter) everywhere. Soft red winter wheat in the
+  East and PNW white wheats are different germplasm. All wheat is winter wheat: spring wheat in
+  MT, SD, ID and WA is folded in.
+- **Soils:** the SSURGO-based `US.SOL` profile where the cell has one (17,524 of 22,636 cells);
+  the other 5,112 cells, mostly west of the Corn Belt, get SoilGrids-for-DSSAT 10 km profiles,
+  appended to `US.SOL`. Rooting depth comes from the maize/soybean table where the cell is in it,
+  else the nearest same-state cell within 0.5°, else 200 cm.
+- **Weather:** `1995-2025_usa-wh`, NASA POWER, one file per wheat cell. Sowing years 1995–2024.
 
 ## Cultivars
 

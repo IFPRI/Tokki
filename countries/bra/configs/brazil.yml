@@ -1,0 +1,6 @@
+# Brazil maize and soybean, all of Brazil (RDA study area, 2026-11-30): 44,856 cells;
+# MZ 5.15, MZ2 12.70, SB 37.33 Mha. Region in countries/bra/regions.yml; rebuild with
+# `python -m tokki.units.build_units brazil`. Soils: SoilGrids-for-DSSAT 10 km.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-brazil

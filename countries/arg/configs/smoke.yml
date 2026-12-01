@@ -1,5 +1,7 @@
-# 3-5 cell smoke test from tests/fixtures/arg. Add it to tests/run_smoke.sh and
-# generate tests/expected/arg.csv once its output has been checked.
+# 4-cell Argentina smoke test (tests/fixtures/arg): Buenos Aires, Santa Fe, Cordoba and
+# Santiago del Estero cells, each carrying all four slots (MZ, MZ2, SB, SB2). Sowing years
+# 2015-2017; weather runs to 2018 because the seasons cross 1 January.
+# Run by tests/run_smoke.sh.
 extends: ../country.yml
 
 tableNameUnitInformation: unit-information-smoke

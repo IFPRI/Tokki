@@ -68,8 +68,8 @@
         "properties": {
           "code": {
             "type": "string",
-            "enum": ["MZ", "MZ2", "SB", "WH", "BA", "SG", "RI", "FB", "CH", "TF"],
-            "description": "Crop-slot code: the DSSAT two-character crop code, optionally followed by a season digit when the same crop is grown twice in one cell in one year. MZ2 is second-season (safrinha) maize, sown after the soybean harvest. The season digit keeps the two seasons separate in every Tokki key (planting dates, days-to-flowering, area join) and is stripped before the code reaches DSSAT. A cell must not list the same slot code twice. Extend this list when adding a crop the model supports."
+            "enum": ["MZ", "MZ2", "SB", "SB2", "WH", "BA", "SG", "RI", "FB", "CH", "TF"],
+            "description": "Crop-slot code: the DSSAT two-character crop code, optionally followed by a season digit when the same crop is grown twice in one cell in one year. MZ2 is second-season maize: Brazilian safrinha, sown after the soybean harvest, or Argentine late-sown maize (ma\u00edz tard\u00edo). SB2 is second-season soybean sown after wheat (Argentine soja de segunda). The season digit keeps the two seasons separate in every Tokki key (planting dates, days-to-flowering, area join) and is stripped before the code reaches DSSAT. A cell must not list the same slot code twice. Extend this list when adding a crop the model supports."
           },
           "plantingDate": {
             "type": "integer",

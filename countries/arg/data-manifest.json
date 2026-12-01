@@ -1,0 +1,33 @@
+{
+  "bucket": "CGIAR/tokki-data",
+  "inputs": {
+    "AR.SOL": {
+      "sha256": "3fb83aebdcec91f6a59ef9445a843636f59ec8494b807007c10ba31686424ed5",
+      "size": 22988420
+    },
+    "AR.SOL.donors.csv": {
+      "sha256": "3727b07cc3075906f2dc0fe264686087e2f5a67280d24acd03b2bb1c49c5b791",
+      "size": 273
+    },
+    "cell-region.csv": {
+      "sha256": "dc9679233b63c6e4ff9c0fdfe72b31990806adfeccc3acaf537e1fe22dbe46ec",
+      "size": 133287
+    },
+    "spam-cells-arg.csv": {
+      "sha256": "b4998594132ab43107be9d4e6b36b4c3f60a3c1477485dccb50f45f6e8e225b3",
+      "size": 520093
+    },
+    "unit-information-argentina.jsonl": {
+      "sha256": "dc02976acf52bf03ccd4f97a788ad3b573b88b89749e41ebbc48a92ac25ddd63",
+      "size": 7353734
+    }
+  },
+  "iso3": "arg",
+  "weather": {
+    "1995-2025_arg-mzsb": {
+      "files": 9713,
+      "zip_sha256": "168dd171fcdc425e6baf8ffeeddfee9f4d281f5184643fd5c3321642ce9b3dbc",
+      "zip_size": 932418369
+    }
+  }
+}

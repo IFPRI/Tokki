@@ -1,0 +1,13 @@
+# 3-cell Australia wheat smoke test (tests/fixtures/aus): Western Australia, New South
+# Wales and Victoria. Spring wheat sown on the autumn break; the season does not cross
+# 1 January. Sowing years 2015-2017. Run by tests/run_smoke.sh.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-smoke
+numberOfThreads: 4
+firstPlantingYear: 2015
+numberOfYears: 3
+paths:
+  inputs: repo:tests/fixtures/aus
+  weather: repo:tests/fixtures/aus/weather
+  runsRoot: repo:runs/_smoke

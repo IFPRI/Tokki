@@ -1,0 +1,10 @@
+# Named modelling regions for Australia. ADM1 = ISO 3166-2:AU codes.
+country: AU
+soil_file: AU.SOL
+regions:
+  australia:
+    agronomy: prep/agronomy.py
+    adm1: [NSW, VIC, QLD, SA, WA, TAS]
+    description: >-
+      All of Australia (RDA study area, 2026-11-30): every cell with at least 25 ha of
+      wheat in MapSPAM 2020 V2r2, spring wheat sown on the autumn break.

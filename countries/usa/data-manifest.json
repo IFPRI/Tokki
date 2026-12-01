@@ -2,20 +2,32 @@
   "bucket": "CGIAR/tokki-data",
   "inputs": {
     "US.SOL": {
-      "sha256": "3e440b7b05544d94027578aa2e70b9a5938e9d927d7b8d6adb3519ff158a39e4",
-      "size": 52450987
+      "sha256": "a9abddafcc34f55892dc2a19bf2d359c542e0cb310da8bbeb5dbfea5fe2a5abf",
+      "size": 64796502
+    },
+    "US.SOL.donors.csv": {
+      "sha256": "13d248c5e87ea03b8d048c82d4f22e837a64fc9337d45d41e54b835bf56b20bf",
+      "size": 83
     },
     "cell-gdd.csv": {
       "sha256": "23528c1953ab956999a23c2b90be8aa8bbbcbfaebfcdd2c256954c3d1657dd77",
       "size": 714223
     },
     "cell-region.csv": {
-      "sha256": "dbd669d75ba738710595bf3e38a08ca87236f177fafb64bd559de3418d0ae0e3",
-      "size": 703086
+      "sha256": "e0377a786242f62fbdaa675e9a7e4f355940ba86d9856c97484cb3790e5e38c0",
+      "size": 790461
+    },
+    "cells-usa-wh-rda.csv": {
+      "sha256": "16468f0c0ffc28077869f2f4d91d6bc44bdd97bd93e4ca62163c61573954f16f",
+      "size": 553933
     },
     "new-us-cells.csv": {
       "sha256": "f1e0eae571876623b6ea819f49daab7f02b047d8888b6f4d49115a728aefd3b1",
       "size": 152180
+    },
+    "spam-cells-usa-wh.csv": {
+      "sha256": "65a10648fb0edf62a572a22dae09a78e2d8c60e3ccd3e0252615bd563070883c",
+      "size": 1566288
     },
     "spam-cells-usa.csv": {
       "sha256": "265ed87f197d3e48035666877d9276cce319e8daa3ce64a84e03ddcfdcbf2c89",
@@ -33,6 +45,14 @@
       "sha256": "fb215f1301a5945eea3975bdd595aea116c3daf4c776157ef2fa97ddcf39768d",
       "size": 744759
     },
+    "unit-information-usa-mzsb.jsonl": {
+      "sha256": "fd539eb3f7823f4a835c78d792cf8f5b4b2b31ab397c4c45a180d59d7ed63853",
+      "size": 13264111
+    },
+    "unit-information-usa-wheat.jsonl": {
+      "sha256": "fb7c0b27096428e4f1fc9cba711d29f30e423a090f86a6e4b058c8fb18e9172f",
+      "size": 7353572
+    },
     "unit-information.jsonl": {
       "sha256": "fdab6d49f0f1b0de8680465b159f71e454d27c1675833a72831b8fb8f8450ea4",
       "size": 22200355
@@ -44,6 +64,11 @@
       "files": 51469,
       "zip_sha256": "d799d8087ebeb67cf94e656300255a6bb12287425e388864e60f684f58d1fd8e",
       "zip_size": 5086068485
+    },
+    "1995-2025_usa-wh": {
+      "files": 22636,
+      "zip_sha256": "4df818cb64ff8952fc539617a85a65481996d90f27e1dfe77a31c18e014854cb",
+      "zip_size": 2224363177
     }
   }
 }

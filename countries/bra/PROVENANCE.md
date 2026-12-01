@@ -72,11 +72,15 @@ are labelled 2020 and 2021. Downstream aggregation must pair `MZ2` in year Y wit
 
 ## Rebuilding
 
+This section records how the September 2026 `brazil-core` inputs were built (paths as
+they were then). The current commands, including the national `brazil` region and the
+2026-11-30 switch to SoilGrids-for-DSSAT 10 km soils, are in README.md.
+
 ```bash
 python3 prep/spam_cells.py --iso3 BRA \
     --harvested ~/Data/MapSPAM2020_v2r2/Global_CSV/<unzipped>/spam2020V2r2_global_harvested_area \
     --out res/input/spam-cells-bra.csv
-python3 prep/build_brazil_input.py --region brazil-core
+python3 prep/build_brazil_input.py --region brazil-core   # now: python -m tokki.units.build_units brazil-core
 python3 prep/build_sol.py --input res/input/unit-information-brazil-core.jsonl \
     --prefix BR --country BRA --out res/input/BR.SOL      # needs rasterio
 python3 ~/Claude/brazil-weather/gen_weather_bra.py 3 2.0  # NASA POWER, ~25 min

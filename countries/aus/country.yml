@@ -1,0 +1,26 @@
+# Australia — country-level settings. Wheat, all of Australia (RDA study area).
+# Spring wheat sown on the autumn break (Apr-Jun), harvested Oct-Dec of the same year:
+# the season does not cross 1 January. Region configs in configs/ extend this.
+extends: ../defaults.yml
+
+countryCode: AUS
+soilFileName: AU.SOL        # 2-letter prefix of every soilProfileId (docs/conventions.md)
+firstPlantingYear: 1995
+numberOfYears: 30           # sowing years 1995-2024 (2025 would also fit; kept equal to the others)
+plantingDateOptions:
+  useFixedPlantingDate: 0
+  fixedPlantingDate: 140    # fallback median sowing DOY (mid-May)
+latBandSize: 1
+
+paths:
+  inputs: aus/inputs
+  weather: aus/weather/1995-2025_aus-wh
+  # NOT calibrated for Australia. Wheat uses the stock WHCER048.CUL (Hartog); the US
+  # overlay only touches maize and soybean. Add countries/aus/calibration after it.
+  calibration:
+    - countries/usa/calibration
+
+# Derived from public sources only (MapSPAM, SoilGrids, NASA POWER), so it may go
+# to the public bucket.
+data:
+  public: true

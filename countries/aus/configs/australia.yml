@@ -1,0 +1,6 @@
+# Australia wheat, all of Australia (RDA study area, 2026-11-30): 5,689 cells,
+# 10.95 Mha. Region in countries/aus/regions.yml; rebuild with
+# `python -m tokki.units.build_units australia`.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-australia

@@ -1,0 +1,6 @@
+# Argentina maize and soybean, all of Argentina (RDA study area, 2026-11-30):
+# 9,519 cells; MZ 3.10, MZ2 4.58, SB 11.80, SB2 4.75 Mha. Region in
+# countries/arg/regions.yml; rebuild with `python -m tokki.units.build_units argentina`.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-argentina

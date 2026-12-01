@@ -1,8 +1,12 @@
-# Named modelling regions (lists of ADM1 codes as they appear in cell-region.csv).
-country: UA            # ISO2 code used in cell-region.csv
+# Named modelling regions for Ukraine. ADM1 = ISO 3166-2:UA codes, as MapSPAM 2020
+# defines its ADM1 units (see prep/agronomy.py for the name mapping and zones).
+country: UA
 soil_file: UA.SOL
-regions: {}
-#  core:
-#    adm1: [A1, A2]
-#    description: >-
-#      What the region covers and why (share of national area, cell count).
+regions:
+  ukraine:
+    agronomy: prep/agronomy.py
+    adm1: ["05", "07", "09", "12", "14", "18", "21", "23", "26", "30", "32", "35", "40", "43",
+           "46", "48", "51", "53", "56", "59", "61", "63", "65", "68", "71", "74", "77"]
+    description: >-
+      All of Ukraine as MapSPAM 2020 V2r2 delineates it (RDA study area, 2026-11-30):
+      every cell with at least 25 ha of wheat, modelled as winter wheat.

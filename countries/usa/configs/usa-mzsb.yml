@@ -1,0 +1,6 @@
+# US maize and soybean, twelve states (RDA study area, 2026-11-30): ND MN WI SD IA NE
+# KS MO AR IL IN OH, 26,322 cells; 27.56 Mha maize, 27.40 Mha soybean. Cut from the
+# validated CONUS table: `python -m tokki.units.subset_region usa-mzsb`.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-usa-mzsb

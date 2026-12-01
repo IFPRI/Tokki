@@ -1,0 +1,6 @@
+# Ukraine winter wheat, all of Ukraine as MapSPAM 2020 V2r2 delineates it (RDA study
+# area, 2026-11-30): 10,319 cells, 6.83 Mha. Region in countries/ukr/regions.yml;
+# rebuild the table with `python -m tokki.units.build_units ukraine`.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-ukraine

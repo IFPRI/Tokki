@@ -1,0 +1,33 @@
+{
+  "bucket": "CGIAR/tokki-data",
+  "inputs": {
+    "UA.SOL": {
+      "sha256": "96b06bd1ca91e87ade21bc339b791dba63c0607e81cf35a999701bca91a61503",
+      "size": 24920420
+    },
+    "UA.SOL.donors.csv": {
+      "sha256": "a07b79474342486012b89f367974f42f6fd1fad07e23753ff0965c7e28b4e87f",
+      "size": 957
+    },
+    "cell-region.csv": {
+      "sha256": "c795c50698b1b8c48365bf58aa571c9f1ab78210d67cc588b935e9beefba05a4",
+      "size": 154806
+    },
+    "spam-cells-ukr-wh.csv": {
+      "sha256": "da2389f453967e086a3da6a3e03f02694160a54cc4db273edaba6affded41b54",
+      "size": 454193
+    },
+    "unit-information-ukraine.jsonl": {
+      "sha256": "26019476a036581b6065d61709bcd07663c57fd8d5f10a1ffed211e723a8b41c",
+      "size": 3336264
+    }
+  },
+  "iso3": "ukr",
+  "weather": {
+    "1995-2025_ukr-wh": {
+      "files": 10319,
+      "zip_sha256": "6d0d37d162e3fa35277862a91bec33f37401e547ab946788e5677f0056dd9561",
+      "zip_size": 1015536612
+    }
+  }
+}

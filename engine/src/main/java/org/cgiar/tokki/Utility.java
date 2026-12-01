@@ -247,7 +247,7 @@ public class Utility
     // Generic maturity cultivars per crop, parsed from the CUL once and cached.
     // Key = maturity index (soybean: maturity group, 000=-2, 00=-1, 0..10;
     // maize: season rank V.SHORT=0, SHORT=1, MEDIUM=2, LONG=3). Value = "VAR# NAME".
-    private static final Map<String, TreeMap<Double, String>> maturityCache = new HashMap<>();
+    private static final Map<String, TreeMap<Double, String>> maturityCache = new java.util.concurrent.ConcurrentHashMap<>();
 
     static TreeMap<Double, String> getMaturityCultivars(String cropCode)
     {
@@ -394,6 +394,11 @@ public class Utility
             // for the main season. Both are first-pass values to calibrate against
             // CONAB/ZARC sowing windows once Brazilian data are in.
             case "MZ2"           -> new int[] { 10, 20, 10, 7, 20 };
+            // Second-season soybean (Argentina's soja de segunda), sown straight after
+            // the wheat harvest in December: like safrinha, bounded by the preceding
+            // crop rather than by rainfall onset. The +/-20 d window also keeps a
+            // mid-December median (DOY <= 345) inside the sowing year.
+            case "SB2"           -> new int[] { 10, 20, 10, 7, 20 };
             case "SG"            -> new int[] { 12, 20, 10, 7, 30 };
             case "WH", "BA"      -> new int[] {  0, 20, 10, 10, 30 };
             case "RI"            -> new int[] { 15, 30, 10, 5, 30 };

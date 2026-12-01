@@ -1,0 +1,15 @@
+# 3-cell US winter wheat smoke test (tests/fixtures/usa-wheat): Washington (Palouse),
+# Kansas and Ohio. Sowing years 2015-2017; weather runs to 2018 because winter wheat
+# crosses 1 January. Run by tests/run_smoke.sh.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-smoke
+numberOfThreads: 4
+firstPlantingYear: 2015
+numberOfYears: 3
+plantingDateOptions:
+  fixedPlantingDate: 275
+paths:
+  inputs: repo:tests/fixtures/usa-wheat
+  weather: repo:tests/fixtures/usa-wheat/weather
+  runsRoot: repo:runs/_smoke

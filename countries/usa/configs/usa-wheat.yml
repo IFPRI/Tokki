@@ -1,0 +1,14 @@
+# US winter wheat, fifteen states (RDA study area, 2026-11-30): WA KS OK CO MT TX OH IL
+# IN MI WI OR SD ID NE, 22,636 cells, 10.70 Mha. Built from MapSPAM 2020 V2r2 with
+# `python -m tokki.units.build_units usa-wheat --exclude countries/usa/excluded-cells.csv`.
+# Winter wheat crosses 1 January: sowing years 1995-2024, weather to 2025. Weather:
+# `python -m tokki.weather.power --iso3 usa --cells data/usa/inputs/cells-usa-wh-rda.csv
+#  --start 1995 --end 2025 --set 1995-2025_usa-wh --fill-gaps 3` (12 single-day SRAD gaps).
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-usa-wheat
+numberOfYears: 30
+plantingDateOptions:
+  fixedPlantingDate: 275
+paths:
+  weather: usa/weather/1995-2025_usa-wh

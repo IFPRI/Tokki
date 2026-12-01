@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Extract per-cell maize/soybean area and water regime for one country from MapSPAM.
+"""Extract per-cell crop area and water regime for one country from MapSPAM.
 
     python -m tokki.spam.spam_cells --iso3 BRA \
         --harvested data/global/mapspam2020_v2r2/<harvested-area dir> \
         --out data/bra/inputs/spam-cells-bra.csv
+    python -m tokki.spam.spam_cells --iso3 AUS --crops WH \
+        --harvested <dir> --out data/aus/inputs/spam-cells-aus-wh.csv
+
+`--crops` picks the SPAM crops (default MZ,SB; also WH). Each gets an
+`<crop>_area_ha` and `<crop>_water` column, in the order given, so the default
+reproduces the original maize/soybean files exactly.
 
 Reproduces, for a new country, the two MapSPAM stages the US table was built from
 (see countries/usa/constructing_unit-information.md, stages 1 and 6):
 
-  * inclusion  — keep a cell if maize or soybean harvested area (all technologies,
+  * inclusion  — keep a cell if any selected crop's harvested area (all technologies,
                  the _TA file) is at least --min-area-ha, default 25 ha as for the US;
   * water      — per crop, "I" when irrigated / (irrigated + rainfed) > 0.5 from the
                  _TI and _TR files, else "R".
@@ -28,7 +34,8 @@ import sys
 
 csv.field_size_limit(10_000_000)
 
-CROPS = {"MZ": "maiz", "SB": "soyb"}
+SPAM_STEMS = {"MZ": "maiz", "SB": "soyb", "WH": "whea"}
+CROPS = {"MZ": "maiz", "SB": "soyb"}   # default selection (set from --crops in main)
 
 # Column names moved between SPAM releases, so every field is resolved by trying a
 # list of candidates rather than hard-coding one release's schema:
@@ -44,6 +51,11 @@ COUNTRY_COLS = ("iso3", "FIPS0", "ADM0_NAME", "name_cntr")
 COUNTRY_ALIASES = {
     "BRA": {"BRA", "BR", "BRAZIL"},
     "USA": {"USA", "US", "UNITED STATES", "UNITED STATES OF AMERICA"},
+    # SPAM 2020 FIPS0 codes are FIPS 10-4, not ISO2: Argentina AR, Australia AS
+    # (ISO2 AS is American Samoa, whose FIPS code is AQ), Ukraine UP.
+    "ARG": {"ARG", "AR", "ARGENTINA"},
+    "AUS": {"AUS", "AS", "AUSTRALIA"},
+    "UKR": {"UKR", "UP", "UKRAINE"},
 }
 
 
@@ -121,9 +133,17 @@ def main():
     ap.add_argument("--iso3", required=True, help="SPAM iso3 code, e.g. BRA")
     ap.add_argument("--harvested", required=True,
                     help="directory holding the harvested-area CSVs (_TA/_TI/_TR)")
+    ap.add_argument("--crops", default="MZ,SB",
+                    help=f"comma-separated crop codes from {sorted(SPAM_STEMS)} (default MZ,SB)")
     ap.add_argument("--min-area-ha", type=float, default=25.0)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
+    global CROPS
+    codes = [c.strip().upper() for c in args.crops.split(",") if c.strip()]
+    bad = [c for c in codes if c not in SPAM_STEMS]
+    if bad:
+        sys.exit(f"unknown crop code(s) {bad}; known: {sorted(SPAM_STEMS)}")
+    CROPS = {c: SPAM_STEMS[c] for c in codes}
 
     print(f"reading {args.iso3} from {args.harvested}")
 
@@ -139,7 +159,7 @@ def main():
             "irr": {c: 0.0 for c in CROPS},
             "rain": {c: 0.0 for c in CROPS},
         }
-    print(f"cells with >= {args.min_area_ha} ha of maize or soybean: {len(cells)}")
+    print(f"cells with >= {args.min_area_ha} ha of {'/'.join(CROPS)}: {len(cells)}")
 
     for tech, key in (("TI", "irr"), ("TR", "rain")):
         for r, cols in read_country(find_file(args.harvested, tech), args.iso3):
@@ -152,30 +172,30 @@ def main():
     per_adm1 = {}
     with open(args.out, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["cell5m", "x", "y", "adm1",
-                    "mz_area_ha", "mz_water", "sb_area_ha", "sb_water"])
+        w.writerow(["cell5m", "x", "y", "adm1"]
+                   + [f"{c.lower()}_{k}" for c in CROPS for k in ("area_ha", "water")])
         for c5 in sorted(cells):
             d = cells[c5]
             row = [c5, round(d["x"], 4), round(d["y"], 4), d["adm1"]]
-            for c in ("MZ", "SB"):
+            for c in CROPS:
                 ti, tr = d["irr"][c], d["rain"][c]
                 # Same rule as the US table: majority-irrigated cells are "I",
                 # everything else (including all-zero cells) is "R".
                 row += [round(d["area"][c], 2),
                         "I" if (ti + tr) > 0 and ti / (ti + tr) > 0.5 else "R"]
             w.writerow(row)
-            a = per_adm1.setdefault(d["adm1"], [0, 0.0, 0.0])
+            a = per_adm1.setdefault(d["adm1"], [0] + [0.0] * len(CROPS))
             a[0] += 1
-            a[1] += d["area"]["MZ"]
-            a[2] += d["area"]["SB"]
+            for i, c in enumerate(CROPS, 1):
+                a[i] += d["area"][c]
 
     print(f"wrote {args.out}")
-    print(f"{'ADM1':<22}{'cells':>7}{'maize Mha':>12}{'soy Mha':>10}")
-    for adm1 in sorted(per_adm1, key=lambda k: -(per_adm1[k][1] + per_adm1[k][2])):
-        n, mz, sb = per_adm1[adm1]
-        print(f"{adm1:<22}{n:>7}{mz/1e6:>12.3f}{sb/1e6:>10.3f}")
-    tot = [sum(v[i] for v in per_adm1.values()) for i in range(3)]
-    print(f"{'TOTAL':<22}{tot[0]:>7}{tot[1]/1e6:>12.3f}{tot[2]/1e6:>10.3f}")
+    print(f"{'ADM1':<26}{'cells':>7}" + "".join(f"{c + ' Mha':>10}" for c in CROPS))
+    for adm1 in sorted(per_adm1, key=lambda k: -sum(per_adm1[k][1:])):
+        v = per_adm1[adm1]
+        print(f"{adm1:<26}{v[0]:>7}" + "".join(f"{x/1e6:>10.3f}" for x in v[1:]))
+    tot = [sum(v[i] for v in per_adm1.values()) for i in range(len(CROPS) + 1)]
+    print(f"{'TOTAL':<26}{tot[0]:>7}" + "".join(f"{x/1e6:>10.3f}" for x in tot[1:]))
 
 
 if __name__ == "__main__":
