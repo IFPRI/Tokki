@@ -1,0 +1,1 @@
+{"unitId": 0, "cell5m": 2735545, "x": -97.875, "y": 37.2083, "soilProfileId": "US02735545", "soilRootingDepth": 208, "crops": [{"code": "WH", "plantingDate": 278, "area": 3723.2, "nFertRateAct": 76.0, "nFertRateRec": 100.0, "waterSupply": "R", "plantingDensity": 180.0, "cultivar": {"code": "IB0488", "name": "NEWTON"}}]}

@@ -60,7 +60,7 @@ module, except `usa-mzsb`, which is cut losslessly from the existing CONUS table
 ## Engine change
 
 `SB2` is a new crop slot (schema enum and a ±20-day sowing window, like `MZ2`). Wheat (`WH`)
-needed no engine change. Smoke tests now cover `usa-wheat`, `arg`, `aus` and `ukr`.
+needed no engine change. Smoke tests now cover `usa-wheat`, `usa-wheat-1999`, `arg`, `aus` and `ukr`.
 
 **Thread-safety fix (affects every country).** The SNX writers and `ExeRunner` shared static
 `java.text.DecimalFormat` objects across worker threads. `DecimalFormat` is not thread-safe, so
@@ -72,6 +72,15 @@ thread now gets its own formatter (`ThreadSafeFormat`), and the shared cultivar 
 `ConcurrentHashMap`. After the fix: 20/20 `usa-wheat` runs and 3 full suites identical.
 Results from earlier multi-threaded runs may contain a few such silent errors; how many is not
 known.
+
+**Year-rollover fix (seasons sown in 1999).** `SnxWriterSeasonalRuns` wrote the next-year part of
+the harvest date as `yy + 1` without wrapping, so a 1999 sowing got `100ddd` instead of `00ddd`.
+The extra digit shifted DSSAT's fixed columns and the harvest percentage (HPC) was read as 10%:
+wheat (CSCER, where HPC is applied to HWAH) sown in 1999 came out at exactly 1/10 of HWAM, with no
+error logged. Maize and soybean were not affected. The rice flood-irrigation year had the same
+missing wrap and also lacked zero padding. Both now use `(yy + 1) % 100` with two digits. The
+`usa-wheat-1999` smoke test (1 Kansas cell, sown 1998–1999) fails on the old code (HWAH 399 vs
+3991). Wheat runs from before the fix are wrong for 1999 sowings.
 
 ## Data notes
 

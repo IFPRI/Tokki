@@ -10,7 +10,7 @@ management from USDA NASS, SSURGO and GAEZ. Calibrated against NASS county yield
 | `configs/conus.yml` | 46,867 | Full CONUS, kept for national-scale validation |
 | `configs/usa-mzsb.yml` | 26,322 | RDA maize/soybean area: ND MN WI SD IA NE KS MO AR IL IN OH (27.56 Mha MZ, 27.40 Mha SB) |
 | `configs/usa-wheat.yml` | 22,636 | RDA wheat area: WA KS OK CO MT TX OH IL IN MI WI OR SD ID NE, winter wheat, 10.70 Mha. **Not calibrated** |
-| `configs/smoke.yml`, `smoke-slot.yml`, `smoke-wheat.yml` | 5 / 3 / 3 | Smoke tests (`tests/run_smoke.sh`) |
+| `configs/smoke.yml`, `smoke-slot.yml`, `smoke-wheat.yml`, `smoke-wheat-1999.yml` | 5 / 3 / 3 / 1 | Smoke tests (`tests/run_smoke.sh`); `smoke-wheat-1999` checks the 1999→2000 harvest-date rollover |
 
 Read [PROVENANCE.md](PROVENANCE.md) for what the September 2026 MapSPAM 2020 re-base changed,
 and [constructing_unit-information.md](constructing_unit-information.md) for the provenance of

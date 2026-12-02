@@ -189,7 +189,7 @@ $BATCH(SEQUENCE)
                     if (floodIrrigationDate>365)
                     {
                         floodIrrigationDate = floodIrrigationDate - 365;
-                        irrigationYear = String.valueOf(Integer.parseInt(yy)+1);
+                        irrigationYear = dfTT.format((Integer.parseInt(yy) + 1) % 100);   // 2-digit year: 99 -> 00
                     }
                     if (isIrrigated)
                     {
@@ -274,7 +274,7 @@ $BATCH(SEQUENCE)
         if (harvestDate<1) harvestDate = 1;
         String hd = dfDDD.format(harvestDate);
         String hbpc = dfDDD.format(residueHarvestPct);
-        String harvestYear = dfTT.format(Integer.parseInt(yy) + 1);
+        String harvestYear = dfTT.format((Integer.parseInt(yy) + 1) % 100);   // 2-digit year: 99 -> 00 ('100' shifts DSSAT fixed columns: HPC read as 10%)
         String snxHarvest = """
 
 *HARVEST DETAILS

@@ -1,0 +1,16 @@
+# 1-cell US winter wheat regression test for the 2-digit-year rollover (tests/fixtures/usa-wheat-1999):
+# Kansas, sowing years 1998-1999. A 1999 sowing harvests in 2000; the SNX harvest date must be
+# written "00ddd", not "100ddd" (which shifted DSSAT's fixed columns so HPC was read as 10%).
+# Run by tests/run_smoke.sh.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-smoke
+numberOfThreads: 2
+firstPlantingYear: 1998
+numberOfYears: 2
+plantingDateOptions:
+  fixedPlantingDate: 275
+paths:
+  inputs: repo:tests/fixtures/usa-wheat-1999
+  weather: repo:tests/fixtures/usa-wheat-1999/weather
+  runsRoot: repo:runs/_smoke
