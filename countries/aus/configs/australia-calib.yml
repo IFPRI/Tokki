@@ -1,0 +1,5 @@
+# Calibration subset of australia.yml: stratified random cells by admin1 (tokki.units.calib_subset).
+# For fast coefficient tuning only; final numbers come from the full table.
+extends: australia.yml
+
+tableNameUnitInformation: unit-information-australia-calib

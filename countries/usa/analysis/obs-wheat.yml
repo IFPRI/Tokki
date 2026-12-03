@@ -1,0 +1,4 @@
+# US winter wheat, NASS county survey (countries/usa/analysis/obs_nass_wheat.py).
+obs: usa/raw/obs/obs_usa_wheat_county.parquet
+admin: {shp: usa/raw/geo/cb_2024_us_county_500k.shp, id: GEOID, admin1_chars: 2}
+slots: {WH: [WH]}

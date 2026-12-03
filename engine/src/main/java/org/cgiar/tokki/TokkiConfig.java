@@ -19,6 +19,7 @@ public record TokkiConfig(
         int numberOfYears,
         int latBandSize,
         int rainfedWaterTableDepth,   // cm; -99 = none (default)
+        int irrigatedWaterTableDepth, // cm; -99 = none (default), 0 = half the rooting depth (legacy)
         RunPlan run   // null for legacy configs without a paths: block
 )
 {

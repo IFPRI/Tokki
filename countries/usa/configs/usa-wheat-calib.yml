@@ -1,0 +1,5 @@
+# Calibration subset of usa-wheat.yml: stratified random cells by admin1 (tokki.units.calib_subset).
+# For fast coefficient tuning only; final numbers come from the full table.
+extends: usa-wheat.yml
+
+tableNameUnitInformation: unit-information-usa-wheat-calib

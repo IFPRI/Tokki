@@ -87,6 +87,7 @@ public class App
     static int fixedPlantingDate = 135;
     static int latBandSize = 10;   // degrees latitude per phenology band
     static int rainfedWaterTableDepth = -99;   // cm, initial (managed) water table for rainfed runs; -99 = none
+    static int irrigatedWaterTableDepth = -99; // cm, same for irrigated runs; -99 = none, 0 = half the rooting depth (legacy)
     static Object[] nitrogenFertilizerRates;
     static Object[] atmosphericCO2Values;
     static String nr = System.lineSeparator();
@@ -170,6 +171,7 @@ public class App
             fixedPlantingDate = cfg.fixedPlantingDate();
             latBandSize = cfg.latBandSize();
             rainfedWaterTableDepth = cfg.rainfedWaterTableDepth();
+            irrigatedWaterTableDepth = cfg.irrigatedWaterTableDepth();
 
         }
         catch (IOException e)

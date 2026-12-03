@@ -82,6 +82,17 @@ missing wrap and also lacked zero padding. Both now use `(yy + 1) % 100` with tw
 `usa-wheat-1999` smoke test (1 Kansas cell, sown 1998–1999) fails on the old code (HWAH 399 vs
 3991). Wheat runs from before the fix are wrong for 1999 sowings.
 
+**Irrigated water table removed (2026-12-03).** Irrigated runs used to start with a managed water
+table at half the rooting depth (ICWD). DSSAT feeds a managed table with unlimited lateral inflow,
+so irrigated seasons drained 6,000-24,000 mm and leached 30-180 kg N/ha; irrigated yields came out
+below rainfed (US maize 6.7 vs 8.3 t/ha median, US wheat 1.0 vs 4.1). The default is now no water
+table (`irrigatedWaterTableDepth: -99`); `0` restores the old behaviour. Rice keeps the old table
+(not yet re-examined). Rainfed rows are unchanged. The US maize/soybean calibration was fitted with
+the old behaviour and must be re-checked; earlier runs with irrigated cells are affected.
+
+**N rate field.** With `useRecommendedNitrogenFertilizerRateOverride: 1` (the default) the engine
+applies each crop's `nFertRateRec`; `nFertRateAct` is carried but never used.
+
 ## Data notes
 
 - **US wheat weather.** NASA POWER has no solar radiation for 12 point-days (10 dates,

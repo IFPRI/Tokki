@@ -240,7 +240,12 @@ $BATCH(SEQUENCE)
         // Initial Conditions
         String icdat = yy+"001";
         String icbl = dfDDD.format(soilRootingDepth);
-        String icwd = dfDDD.format(soilRootingDepth/2);
+        // irrigated: no water table unless irrigatedWaterTableDepth is set (cm, 1-999; 0 = half the
+        // rooting depth, the pre-2026-12 behaviour). DSSAT gives a managed table unlimited lateral
+        // inflow: it drained 6,000-24,000 mm a season and leached N, so irrigated < rainfed yields.
+        // Rice (paddy) keeps the half-rooting-depth table: not re-examined yet.
+        String icwd = (App.irrigatedWaterTableDepth == 0 || isRice) ? dfDDD.format(soilRootingDepth/2)
+                : App.irrigatedWaterTableDepth > 0 ? dfDDD.format(Math.min(App.irrigatedWaterTableDepth, 999)) : "-99";
         // rainfed: no water table unless the config sets rainfedWaterTableDepth (cm, 1-999)
         String icwdRainfed = App.rainfedWaterTableDepth > 0
                 ? String.format("%5d", Math.min(App.rainfedWaterTableDepth, 999)) : "  -99";

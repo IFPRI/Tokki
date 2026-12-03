@@ -19,7 +19,10 @@ plantingDateOptions:
   useFixedPlantingDate: 0
   fixedPlantingDate: 135
 latBandSize: 1          # degrees latitude per band for phenology stratification
-useRecommendedNitrogenFertilizerRateOverride: 1
+useRecommendedNitrogenFertilizerRateOverride: 1   # 1: N rate = each crop's nFertRateRec; 0: the
+                                                 # nitrogenFertilizerRates list. nFertRateAct is not read.
+irrigatedWaterTableDepth: -99   # cm; -99 none (default since 2026-12-03), 0 = half the rooting depth (old)
+rainfedWaterTableDepth: -99     # cm; -99 none
 useRecordedWaterSupplyOverride: 1
 nitrogenFertilizerRates:
  - 30

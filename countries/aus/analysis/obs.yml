@@ -1,0 +1,4 @@
+# National FAOSTAT wheat (tokki.analysis.obs_faostat); subnational statistics not yet sourced.
+obs: world/raw/obs/obs_faostat_WH.parquet
+admin: {shp: world/raw/geo/ne_50m_admin_0_countries.shp, id: ADM0_A3, admin1_chars: 3}
+slots: {WH: [WH]}
