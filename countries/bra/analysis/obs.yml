@@ -1,0 +1,10 @@
+# Observed-vs-simulated comparison for Brazil (tokki.analysis.obs_compare).
+# Observed: IBGE PAM by municipality (countries/bra/analysis/obs_ibge.py); maize by season from 2003.
+# Boundaries: IBGE malha municipal 2022 (CD_MUN, 7 digits; first 2 = UF).
+obs: bra/raw/obs/obs_bra_muni.parquet
+admin: {shp: bra/raw/geo/BR_Municipios_2022.shp, id: CD_MUN, admin1_chars: 2}
+slots:
+  SB: [SB]
+  MZ: [MZ]            # 1ª safra
+  MZ2: [MZ2]          # 2ª safra (safrinha)
+  MZ_ALL: [MZ, MZ2]

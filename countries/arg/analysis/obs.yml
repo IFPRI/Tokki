@@ -1,0 +1,10 @@
+# Observed-vs-simulated comparison for Argentina (tokki.analysis.obs_compare).
+# Observed: MAGyP Estimaciones Agrícolas by department (countries/arg/analysis/obs_magyp.py).
+# Boundaries: IGN departamentos (in1 = INDEC code, matches MAGyP departamento_id).
+obs: arg/raw/obs/obs_arg_dept.parquet
+admin: {shp: arg/raw/geo/departamento.shp, id: in1, admin1_chars: 2}
+slots:
+  SB: [SB]            # soja 1ra
+  SB2: [SB2]          # soja 2da (after wheat)
+  SB_ALL: [SB, SB2]
+  MZ_ALL: [MZ, MZ2]   # MAGyP does not split early / late maize by department
