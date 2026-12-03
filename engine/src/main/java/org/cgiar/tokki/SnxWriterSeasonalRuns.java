@@ -241,6 +241,9 @@ $BATCH(SEQUENCE)
         String icdat = yy+"001";
         String icbl = dfDDD.format(soilRootingDepth);
         String icwd = dfDDD.format(soilRootingDepth/2);
+        // rainfed: no water table unless the config sets rainfedWaterTableDepth (cm, 1-999)
+        String icwdRainfed = App.rainfedWaterTableDepth > 0
+                ? String.format("%5d", Math.min(App.rainfedWaterTableDepth, 999)) : "  -99";
         String snxSectionInitialConditions = "\n*INITIAL CONDITIONS\n";
         if (isIrrigated || isRice)
         {
@@ -255,10 +258,10 @@ $BATCH(SEQUENCE)
         {
             snxSectionInitialConditions += """
                     @C   PCR ICDAT  ICRT  ICND  ICRN  ICRE  ICWD ICRES ICREN ICREP ICRIP ICRID ICNAME
-                     1    FA %s   100     0     1     1   -99  1000    .8     0   100    15 -99
+                     1    FA %s   100     0     1     1 %s  1000    .8     0   100    15 -99
                     @C  ICBL  SH2O  SNH4  SNO3
                      1   %s  .250  .001  .001
-                    """.formatted(icdat, icbl);
+                    """.formatted(icdat, icwdRainfed, icbl);
         }
 
         // Environment modifications

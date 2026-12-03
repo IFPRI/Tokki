@@ -127,6 +127,8 @@ public final class ConfigLoader
         int firstPlantingYear = (int)config.get("firstPlantingYear");
         int numberOfYears = (int)config.get("numberOfYears");
         int latBandSize = config.containsKey("latBandSize") ? (int) config.get("latBandSize") : 10;
+        int rainfedWaterTableDepth = config.containsKey("rainfedWaterTableDepth")
+                ? ((Number) config.get("rainfedWaterTableDepth")).intValue() : -99;
 
         return new TokkiConfig(
                 tableNameUnitInformation,
@@ -146,6 +148,7 @@ public final class ConfigLoader
                 firstPlantingYear,
                 numberOfYears,
                 latBandSize,
+                rainfedWaterTableDepth,
                 run
         );
     }
