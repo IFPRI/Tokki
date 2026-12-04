@@ -1,0 +1,6 @@
+# Preliminary calibration run (1차 보정, 2026-12), US winter wheat. Table:
+#   python countries/usa/prep/nass_irrigation_split.py unit-information-usa-wheat
+#   python -m tokki.units.table_rules usa unit-information-usa-wheat-nassirr act-n
+extends: usa-wheat.yml
+
+tableNameUnitInformation: unit-information-usa-wheat-nassirr-act-n

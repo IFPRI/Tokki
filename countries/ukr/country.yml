@@ -15,10 +15,11 @@ latBandSize: 1
 paths:
   inputs: ukr/inputs                         # under $TOKKI_DATA
   weather: ukr/weather/1995-2025_ukr-wh   # under $TOKKI_DATA
-  # NOT calibrated for Ukraine. Wheat uses the stock WHCER048.CUL (NEWTON); the US
-  # overlay only touches maize and soybean. Add countries/ukr/calibration after it.
+  # Preliminary calibration (1차 보정, 2026-12): own WHCER (IB0488 G1), used with the
+  # table_rules "act-n" management (actual N).
   calibration:
     - countries/usa/calibration
+    - countries/ukr/calibration
 
 # Data publication: generated inputs/weather go to the PUBLIC Hugging Face bucket only with
 # `public: true`. For data that is not cleared for publication, set a private bucket instead.

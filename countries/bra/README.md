@@ -13,10 +13,10 @@ and seasons that cross 1 January.
 
 > **Read [PROVENANCE.md](PROVENANCE.md) before using Brazilian results.** Management parameters
 > come from the literature (`prep/br_agronomy.py`), not from surveys as in the USA. The cultivars
-> still carry the **US calibration** (`country.yml` lists `countries/usa/calibration`).
-> First-crop maize runs high. Tropical soybean runs low, structurally, because the generic
-> `M GROUP` cultivars have no long-juvenile trait. The plumbing is verified; the yield levels
-> are not calibrated.
+> carry a **preliminary calibration (1차 보정, 2026-12)**: `countries/bra/calibration` over the US one, used with
+> `configs/brazil-prelim.yml` (DKB 333B / BRS1030 maize, Northeast low-input maize, soybean
+> MG 5-9 LFMAX). Tropical soybean is structurally limited because the generic `M GROUP`
+> cultivars have no long-juvenile trait. See docs/rda-study-area.md.
 
 - **Second-crop maize.** Most Brazilian maize is safrinha, sown after the soybean harvest in the
   same field and year, as crop code `MZ2`. Aggregate by the output's `CropSlot` column. The two

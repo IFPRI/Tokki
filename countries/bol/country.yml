@@ -11,8 +11,11 @@ latBandSize: 1              # Bolivia spans roughly 10-23 S
 paths:
   inputs: bol/inputs
   # NOT calibrated for Bolivia: inherits the US calibration (maize runs far too high).
+  # countries/bol/calibration freezes the US soybean file as it was before the 2026-12
+  # preliminary US soybean change, so Bolivian results did not move with it.
   calibration:
     - countries/usa/calibration
+    - countries/bol/calibration
 
 # Generated model inputs and weather are public (Hugging Face, see tokki/data_sync.py).
 # Internal project documents and partner data stay local in data/bol/{docs,raw,derived}

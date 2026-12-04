@@ -16,10 +16,11 @@ latBandSize: 1
 paths:
   inputs: arg/inputs                         # under $TOKKI_DATA
   weather: arg/weather/1995-2025_arg-mzsb   # under $TOKKI_DATA
-  # NOT calibrated for Argentina: runs on the US maize/soybean calibration.
-  # Add countries/arg/calibration after it once Argentina has its own CULs.
+  # Preliminary calibration (1차 보정, 2026-12): own MZCER (G3) and SBGRO (first-crop LFMAX,
+  # second-crop "2ND" lines), used with the table_rules "arg" management.
   calibration:
     - countries/usa/calibration
+    - countries/arg/calibration
 
 # Data publication: generated inputs/weather go to the PUBLIC Hugging Face bucket only with
 # `public: true`. For data that is not cleared for publication, set a private bucket instead.

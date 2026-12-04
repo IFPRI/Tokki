@@ -22,7 +22,7 @@ Run any of them with `bin/tokki countries/<iso3>/configs/<region>.yml`.
 |---|---|---|
 | Cells, area, water regime | MapSPAM 2020 V2r2 (the validated CONUS table, cut to 12 states) | MapSPAM 2020 V2r2 via `tokki.spam.spam_cells`; a crop is irrigated if over half its area is |
 | Management (sowing date, N, population) | NASS surveys (see countries/usa) | `countries/<iso3>/prep/agronomy.py` (US wheat: `wheat_agronomy.py`, NASS sowing dates and N) |
-| Cultivars | calibrated generic lines | stock/generic DSSAT lines, **not calibrated** |
+| Cultivars | calibrated generic lines | country overlays in `countries/<iso3>/calibration`, **preliminary** (2026-12) |
 | Soils | SSURGO-based `US.SOL` | SoilGrids-for-DSSAT 10 km (`tokki.soil.extract_sol`); US wheat cells outside the maize/soy set get these too |
 | Weather | NASA POWER 1995–2025 | NASA POWER 1995–2025 (`tokki.weather.power`) |
 
@@ -51,8 +51,10 @@ module, except `usa-mzsb`, which is cut losslessly from the existing CONUS table
 - **First-pass defaults:** every management value for Brazil outside the five core states,
   Argentina, Australia and Ukraine, and US wheat plant populations and recommended N. Each
   module's docstring names its sources and ranges.
-- **Not calibrated:** all wheat, and maize/soybean outside the USA. Yield *levels* from these
-  runs are not results. The smoke tests show the plumbing works and the phenology is plausible.
+- **Preliminary calibration (1차 보정, 2026-12):** US wheat, Brazil, Argentina, Australia and
+  Ukraine. Levels fitted to 2020-detrended official yields, 2005-19, within about +/-5% (national);
+  2020-24 hold-out runs low (drought response) and regional patterns remain (US wheat PNW, KS/AR
+  maize). Run with the `*-prelim.yml` configs. Label results preliminary.
 - **Placeholders:** rooting depth is 200 cm wherever SSURGO is not available (all SoilGrids
   10 km profiles are 200 cm deep). That overstates plant-available water, most of all in
   Australia.

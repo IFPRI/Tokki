@@ -9,7 +9,9 @@ numberOfYears: 31      # 1995..2025
 paths:
   inputs: usa/inputs                          # $TOKKI_DATA/usa/inputs
   weather: usa/weather/1995-2025_usa-mzsb     # one .WTH per cell5m, all of CONUS
-  calibration: countries/usa/calibration      # maize G2/G3, soybean per-MG LFMAX
+  # maize G2/G3, soybean per-MG LFMAX (LFMAX x1.15 preliminary, 2026-12), winter wheat G1
+  # (preliminary, 2026-12; AUS and UKR override WHCER with their own file).
+  calibration: countries/usa/calibration
 
 # Generated data (inputs, weather) is versioned on Hugging Face; see tokki/data_sync.py.
 # Derived from public sources only, so it may go to the public bucket.

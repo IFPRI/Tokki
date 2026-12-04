@@ -13,10 +13,11 @@ plantingDateOptions:
 paths:
   inputs: bra/inputs
   weather: bra/weather/1995-2025_bra-mzsb
-  # NOT calibrated for Brazil: inherits the US calibration (see PROVENANCE.md).
-  # Add countries/bra/calibration after this entry once Brazil has its own CULs.
+  # Preliminary calibration (1차 보정, 2026-12): own MZCER (IB0173 G2, EBSL06 G3) and SBGRO
+  # (MG 5-9 LFMAX), used with the table_rules "bra" management. See docs/rda-study-area.md.
   calibration:
     - countries/usa/calibration
+    - countries/bra/calibration
 
 # Generated data (inputs, weather) is versioned on Hugging Face; see tokki/data_sync.py.
 # Derived from public sources only, so it may go to the public bucket.

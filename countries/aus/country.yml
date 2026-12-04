@@ -15,10 +15,11 @@ latBandSize: 1
 paths:
   inputs: aus/inputs
   weather: aus/weather/1995-2025_aus-wh
-  # NOT calibrated for Australia. Wheat uses the stock WHCER048.CUL (Hartog); the US
-  # overlay only touches maize and soybean. Add countries/aus/calibration after it.
+  # Preliminary calibration (1차 보정, 2026-12): own WHCER (AW0071 G1/P5/G2), used with
+  # the table_rules "act-n" management (actual N).
   calibration:
     - countries/usa/calibration
+    - countries/aus/calibration
 
 # Derived from public sources only (MapSPAM, SoilGrids, NASA POWER), so it may go
 # to the public bucket.

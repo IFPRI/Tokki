@@ -1,0 +1,5 @@
+# Preliminary calibration run (1차 보정, 2026-12). Table:
+#   python -m tokki.units.table_rules aus unit-information-australia act-n
+extends: australia.yml
+
+tableNameUnitInformation: unit-information-australia-act-n

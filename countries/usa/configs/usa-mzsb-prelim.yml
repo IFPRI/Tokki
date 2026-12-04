@@ -1,0 +1,6 @@
+# Preliminary calibration run (1차 보정, 2026-12), US maize/soybean. Table: unit-information-usa-mzsb
+# split into irrigated/rainfed entries by NASS Census county share:
+#   python countries/usa/prep/nass_irrigation_split.py unit-information-usa-mzsb
+extends: usa-mzsb.yml
+
+tableNameUnitInformation: unit-information-usa-mzsb-nassirr

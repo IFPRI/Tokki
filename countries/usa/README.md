@@ -2,14 +2,14 @@
 
 Maize (`MZ`) and soybean (`SB`) on the MapSPAM 2020 V2r2 cell set (46,867 CONUS cells), with
 management from USDA NASS, SSURGO and GAEZ. Calibrated against NASS county yields. Winter wheat
-(`WH`) in fifteen states was added on 2026-11-30 for the RDA study area (not calibrated).
+(`WH`) in fifteen states was added on 2026-11-30 for the RDA study area (preliminary calibration, 2026-12: `configs/usa-wheat-prelim.yml`).
 
 | Config | Cells | Scope |
 |---|---|---|
 | `configs/cornbelt.yml` | 14,954 | Core Corn Belt (IA IL IN OH MO NE MN): 63.5% of US maize, 58.6% of soybean area. **Default production run.** |
 | `configs/conus.yml` | 46,867 | Full CONUS, kept for national-scale validation |
 | `configs/usa-mzsb.yml` | 26,322 | RDA maize/soybean area: ND MN WI SD IA NE KS MO AR IL IN OH (27.56 Mha MZ, 27.40 Mha SB) |
-| `configs/usa-wheat.yml` | 22,636 | RDA wheat area: WA KS OK CO MT TX OH IL IN MI WI OR SD ID NE, winter wheat, 10.70 Mha. **Not calibrated** |
+| `configs/usa-wheat.yml` | 22,636 | RDA wheat area: WA KS OK CO MT TX OH IL IN MI WI OR SD ID NE, winter wheat, 10.70 Mha. **Preliminary calibration** (`usa-wheat-prelim.yml`) |
 | `configs/smoke.yml`, `smoke-slot.yml`, `smoke-wheat.yml`, `smoke-wheat-1999.yml` | 5 / 3 / 3 / 1 | Smoke tests (`tests/run_smoke.sh`); `smoke-wheat-1999` checks the 1999→2000 harvest-date rollover |
 
 Read [PROVENANCE.md](PROVENANCE.md) for what the September 2026 MapSPAM 2020 re-base changed,

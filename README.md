@@ -7,11 +7,11 @@ country adds only its own data rules, configs and calibration.
 
 | Country | Folder | Crops | Status |
 |---|---|---|---|
-| USA | `countries/usa` | maize, soybean, wheat | Maize/soybean calibrated and validated against NASS (Corn Belt, 12-state RDA area); winter wheat in 15 states **not calibrated** |
-| Brazil | `countries/bra` | maize (incl. safrinha `MZ2`), soybean | National and core-5-state tables; runs end to end, **not calibrated** |
-| Argentina | `countries/arg` | maize (`MZ`, late `MZ2`), soybean (`SB`, second `SB2`) | National table; runs end to end, **not calibrated** |
-| Australia | `countries/aus` | wheat | National table; runs end to end, **not calibrated** |
-| Ukraine | `countries/ukr` | winter wheat | National table; runs end to end, **not calibrated** |
+| USA | `countries/usa` | maize, soybean, wheat | Maize/soybean calibrated and validated against NASS (Corn Belt, 12-state RDA area); winter wheat in 15 states: **preliminary calibration** (2026-12) |
+| Brazil | `countries/bra` | maize (incl. safrinha `MZ2`), soybean | National and core-5-state tables; **preliminary calibration** (2026-12) |
+| Argentina | `countries/arg` | maize (`MZ`, late `MZ2`), soybean (`SB`, second `SB2`) | National table; **preliminary calibration** (2026-12) |
+| Australia | `countries/aus` | wheat | National table; **preliminary calibration** (2026-12) |
+| Ukraine | `countries/ukr` | winter wheat | National table; **preliminary calibration** (2026-12) |
 | Bolivia | `countries/bol` | soybean, maize | Smoke test passes; separate project |
 
 The RDA study area (three crops, five countries) is described in

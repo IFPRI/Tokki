@@ -14,7 +14,8 @@ MapSPAM has one maize and one soybean layer, so each is split by provincial shar
 (`prep/agronomy.py`). All seasons cross 1 January: labelled by sowing year, weather runs one
 year past the last sowing year (docs/conventions.md). Aggregate by the output's `CropSlot`.
 
-> **Not calibrated.** Management values are first-pass literature defaults, not survey means,
+> **Preliminary calibration (1차 보정, 2026-12):** `countries/arg/calibration` (maize G3, soybean LFMAX, second-crop "2ND"
+> lines), run with `configs/argentina-prelim.yml`. Management values are first-pass literature defaults, not survey means,
 > and the cultivars are the generic US-calibrated maize lines and soybean maturity groups. The
 > plumbing is tested; yield levels are not. Read the docstring of `prep/agronomy.py` first.
 

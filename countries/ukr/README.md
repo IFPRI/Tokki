@@ -6,7 +6,8 @@ few percent of the area and is not represented). Sown Sep–Oct (median DOY 263�
 harvested in July: the season crosses 1 January, is labelled by sowing year, and the weather
 runs one year past the last sowing year (docs/conventions.md).
 
-> **Not calibrated.** Management values are first-pass literature defaults by agro-climatic
+> **Preliminary calibration (1차 보정, 2026-12):** `countries/ukr/calibration` (IB0488 G1) with actual N, run with
+> `configs/ukraine-prelim.yml`; national FAOSTAT target only. Management values are first-pass literature defaults by agro-climatic
 > zone (Polissia/west, Forest-Steppe, Steppe), and the cultivar is the stock DSSAT NEWTON
 > (IB0488), a US hard red winter wheat, for every oblast. Read the docstring of
 > `prep/agronomy.py` first.
