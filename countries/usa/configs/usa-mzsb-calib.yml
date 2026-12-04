@@ -1,0 +1,5 @@
+# Calibration subset of usa-mzsb.yml: stratified random cells by state (tokki.units.calib_subset).
+# For fast coefficient checks only; final numbers come from the full table.
+extends: usa-mzsb.yml
+
+tableNameUnitInformation: unit-information-usa-mzsb-calib

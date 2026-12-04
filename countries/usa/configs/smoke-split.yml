@@ -1,0 +1,6 @@
+# Engine test of a cell carrying an irrigated and a rainfed entry of the same crop slot
+# (NASS irrigated-share split): the first two smoke cells' maize is 60% R + 40% I. The R
+# rows must equal the plain smoke run's maize rows apart from Area_ha. Run by tests/run_smoke.sh.
+extends: smoke.yml
+
+tableNameUnitInformation: unit-information-splitsmoke

@@ -367,12 +367,16 @@ public class App
 
             // Area (ha) lookup so the weight can be joined onto each output row.
             // Key = unitId + "_" + cropCode: a cell (unitId) may carry several crops,
-            // so unitId alone is not unique, but unitId+cropCode always is.
+            // so unitId alone is not unique, but unitId+cropCode+waterSupply always is (a cell
+            // may hold an irrigated and a rainfed entry of the same crop slot, each with its
+            // own area). areaBySlot (unitId+cropCode) serves outputs without the _WS field.
             Map<String, Double> areaByKey = new HashMap<>();
+            Map<String, Double> areaBySlot = new HashMap<>();
             for (Object unitObj : unitInfo)
             {
                 Object[] o = (Object[]) unitObj;
-                areaByKey.putIfAbsent(o[0] + "_" + o[8], ((Number) o[15]).doubleValue());
+                areaByKey.putIfAbsent(o[0] + "_" + o[8] + "_" + o[13], ((Number) o[15]).doubleValue());
+                areaBySlot.putIfAbsent(o[0] + "_" + o[8], ((Number) o[15]).doubleValue());
             }
 
             // Column index of the DSSAT crop code ("CR") in the summary header;
@@ -402,6 +406,9 @@ public class App
                         int kPos = outputFileName.indexOf("_K");
                         int cPos = kPos < 0 ? -1 : outputFileName.indexOf("_C", kPos);
                         if (cPos > kPos) cropSlot = outputFileName.substring(kPos + 2, cPos);
+                        String waterSupply = "";
+                        int wPos = outputFileName.indexOf("_WS");
+                        if (wPos > 0) waterSupply = outputFileName.substring(wPos + 3, outputFileName.indexOf('_', wPos + 3));
 
                         try (BufferedReader reader = new BufferedReader(new FileReader(directoryOutput+outputFileName)))
                         {
@@ -429,7 +436,7 @@ public class App
                                     }
                                 }
                                 header = String.join(",", headerCols);
-                                writer.append(header).append(",CropSlot,Area_ha").append(nr);
+                                writer.append(header).append(",CropSlot,Area_ha,WaterSupply").append(nr);
                                 firstFile = false;
                             }
 
@@ -442,7 +449,8 @@ public class App
                                     // Join the unit's area (ha) as a weight for downstream aggregation.
                                     String cropCode = (crIndex >= 0 && crIndex < cols.length) ? cols[crIndex].trim() : "";
                                     String slot = cropSlot.isEmpty() ? cropCode : cropSlot;
-                                    Double area = areaByKey.get(unitId + "_" + slot);
+                                    Double area = waterSupply.isEmpty() ? areaBySlot.get(unitId + "_" + slot)
+                                            : areaByKey.get(unitId + "_" + slot + "_" + waterSupply);
                                     if (area == null)
                                         System.err.println("> Merge: no area for unitId " + unitId + " crop " + slot + " (" + outputFileName + ")");
 
@@ -452,7 +460,8 @@ public class App
                                     if (outLine.endsWith(","))
                                         outLine = outLine.substring(0, outLine.length() - 1);
                                     writer.append(outLine).append(",").append(slot)
-                                          .append(",").append(area == null ? "" : String.valueOf(area)).append(nr);
+                                          .append(",").append(area == null ? "" : String.valueOf(area))
+                                          .append(",").append(waterSupply).append(nr);
                                 }
                             }
                         }

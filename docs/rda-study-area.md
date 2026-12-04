@@ -93,6 +93,24 @@ the old behaviour and must be re-checked; earlier runs with irrigated cells are 
 **N rate field.** With `useRecommendedNitrogenFertilizerRateOverride: 1` (the default) the engine
 applies each crop's `nFertRateRec`; `nFertRateAct` is carried but never used.
 
+**Irrigated and rainfed entries in one cell (2026-12-04).** A cell may now carry an irrigated
+and a rainfed entry of the same crop slot, each with its own area. Summary files carry the
+entry's recorded water supply (`_WS<I|R>` in the file name), the area join keys on it, and the
+combined output has a `WaterSupply` column (smoke test `usa-split`). MapSPAM labels a whole cell
+irrigated or rainfed (the dominant system), which put 96% of Nebraska maize area in the US table
+under irrigation against 54% in the Census of Agriculture. `countries/usa/prep/nass_irrigation_split.py`
+splits each US maize/soybean entry by the irrigated share of harvested acres in its county (Census
+2017 and 2022 mean; withheld counties take the state residual share; parts under 5% are folded
+into the other entry) and writes `<table>-nassirr.jsonl`. The new entry takes the state's modal
+N rate and density for its water supply. Shares after the split: NE maize 54%, NE soybean 44%,
+KS maize 25%, AR soybean 77%; Corn Belt states 0-10%. Winter wheat (`WH`) is split the same way
+(a withheld state figure, e.g. KS 2022, is filled from all-wheat irrigated acres): WA 82% -> 4%,
+OR 93% -> 10%, ID 85% -> 42%, TX 13%, KS 4%.
+
+**Management rules for the preliminary calibration** are applied by `tokki.units.table_rules`:
+`act-n` (wheat: N = actual rate), `arg` (SB2 on the "2ND" soybean lines), `bra` (DKB 333B /
+BRS1030 cultivars; Northeast first-crop maize at N 20 kg/ha and 3 plants/m2).
+
 ## Data notes
 
 - **US wheat weather.** NASA POWER has no solar radiation for 12 point-days (10 dates,

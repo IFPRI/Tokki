@@ -3,6 +3,7 @@
 
     python -m tokki.analysis.obs_compare <run-folder|csv> --country countries/bra/analysis/obs.yml
         [--out DIR] [--calib 2005-2019] [--holdout 2020-2024] [--cells cells.txt]
+        [--detrend-to 2020 [--trend-years 1995-2024]]
 
 Observed-yield schema (one parquet per country, built by countries/<iso3>/analysis/obs_*.py):
     iso3, admin1_id, admin_id, admin_name, crop, slot, harvest_year,
@@ -20,6 +21,13 @@ Seasons are matched on harvest year = sowing year + 1 when sown after day 180 (c
 unit's simulated yield is the MapSPAM-area-weighted mean of its cells. Admin1 and national
 values weight admin units by observed harvested area for both sides, over admin units present
 on both sides, so the two series cover the same places.
+
+Technology trend (--detrend-to YEAR): the model has no technology trend, so observed yields are
+expressed at the technology level of YEAR before comparison. Per obs slot, a linear trend is
+fitted to the national harvested-area-weighted observed yield over --trend-years, and every
+admin-unit value is multiplied by T(YEAR) / T(year). Ratios keep each year's relative anomaly, so
+anomaly r and tercile hits change only marginally; level bias then reads as bias at YEAR technology.
+The factors are written to trend.csv.
 
 Outputs in --out (default <run>/analysis-obs): admin.parquet, admin1.parquet, national.parquet,
 summary.csv (per slot x period: level bias, RRMSE, detrended anomaly r, tercile hit rate).
@@ -58,6 +66,21 @@ def load_sim(run, cells=None) -> pd.DataFrame:
     return d.drop(columns=["SoilProfileID"])
 
 
+def detrend(obs: pd.DataFrame, ref: int, years: tuple[int, int]):
+    """Scale observed yields to the technology level of ``ref`` (see module docstring)."""
+    obs, rows = obs.copy(), []
+    for slot, o in obs.groupby("slot"):
+        n = o[o.harvest_year.between(*years)].assign(w=lambda x: x.obs_kg_ha_dry * x.area_harv_ha)
+        n = n.groupby("harvest_year")[["w", "area_harv_ha"]].sum()
+        b, c = np.polyfit(n.index.values, (n.w / n.area_harv_ha).values, 1)
+        t_ref = b * ref + c
+        m = obs.slot == slot
+        obs.loc[m, "obs_kg_ha_dry"] *= t_ref / (b * obs.loc[m, "harvest_year"] + c)
+        rows.append({"slot": slot, "ref_year": ref, "years": f"{years[0]}-{years[1]}", "n_years": len(n),
+                     "slope_kg_ha_yr": b, "t_ref_kg_ha": t_ref, "pct_per_year": 100 * b / t_ref})
+    return obs, pd.DataFrame(rows)
+
+
 def anomaly(y, t):
     y, t = np.asarray(y, float), np.asarray(t, float)
     fit = np.polyval(np.polyfit(t, y, 1), t)
@@ -85,6 +108,8 @@ def main(argv=None):
     ap.add_argument("--calib", default="2005-2019")
     ap.add_argument("--holdout", default="2020-2024")
     ap.add_argument("--cells", help="text file of cell ids (calibration subset)")
+    ap.add_argument("--detrend-to", type=int, help="express observed yields at this year's technology")
+    ap.add_argument("--trend-years", default="1995-2024")
     a = ap.parse_args(argv)
     cfg = yaml.safe_load(Path(a.country).read_text())
     out = Path(a.out) if a.out else default_analysis_dir(a.run).with_name("analysis-obs")
@@ -99,6 +124,10 @@ def main(argv=None):
     adm["admin_id"] = adm[idc].astype(str)
     sim, info = assign_cells(sim, adm, ["admin_id"])
     obs = pd.read_parquet(_p(cfg["obs"]))
+    trend = None
+    if a.detrend_to:
+        obs, trend = detrend(obs, a.detrend_to, tuple(map(int, a.trend_years.split("-"))))
+        trend.to_csv(out / "trend.csv", index=False)
     n1 = cfg["admin"].get("admin1_chars", 2)
 
     rows = []
@@ -154,7 +183,12 @@ def main(argv=None):
     summ = pd.DataFrame(summ)
     summ.to_csv(out / "summary.csv", index=False)
     (out / "qc.json").write_text(json.dumps({"run": str(find_result_csv(a.run)), "join": info,
-                                             "periods": periods}, indent=1))
+                                             "periods": periods, "detrend_to": a.detrend_to,
+                                             "trend_years": a.trend_years if a.detrend_to else None},
+                                            indent=1))
+    if trend is not None:
+        print("observed trend (%/yr of the reference-year level):",
+              {r.slot: round(r.pct_per_year, 2) for r in trend.itertuples()})
     pd.set_option("display.width", 200)
     print(f"cells matched to admin units: {info['cells_matched']:,}/{info['cells']:,}")
     print(summ.round(2).to_string(index=False))

@@ -1,0 +1,5 @@
+# US corn (grain) and soybean, NASS county survey: obs_nass.py --crop MZ and --crop SB, then the two
+# parquets concatenated into obs_usa_mzsb_county.parquet.
+obs: usa/raw/obs/obs_usa_mzsb_county.parquet
+admin: {shp: usa/raw/geo/cb_2024_us_county_500k.shp, id: GEOID, admin1_chars: 2}
+slots: {MZ: [MZ], SB: [SB]}

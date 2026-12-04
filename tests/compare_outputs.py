@@ -3,7 +3,8 @@
     python3 tests/compare_outputs.py <actual.csv> <expected.csv>
     python3 tests/compare_outputs.py --canon <in.csv> <out.csv>   # write expected file
 
-Rows are matched on (SoilProfileID, CropSlot, CultivarCode, PDAT). Every column is
+Rows are matched on (SoilProfileID, CropSlot, WaterSupply, CultivarCode, PDAT); WaterSupply
+is empty for outputs written before the column existed. Every column is
 compared except run bookkeeping (RUNNO, TRNO, EXNAME, TNAM). Exit 1 on any difference.
 """
 import csv
@@ -18,7 +19,7 @@ def load(path):
     out = {}
     for r in rows:
         slot = r.get("CropSlot") or r.get("CropCode", "")
-        key = (r["SoilProfileID"], slot, r["CultivarCode"], r["PDAT"])
+        key = (r["SoilProfileID"], slot, r.get("WaterSupply", ""), r["CultivarCode"], r["PDAT"])
         if key in out:
             raise SystemExit(f"duplicate row key {key} in {path}")
         out[key] = {k: v.strip() for k, v in r.items() if k not in IGNORE and k is not None}

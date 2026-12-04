@@ -393,7 +393,9 @@ public class ThreadSeasonalRuns implements Callable<Integer>
                             if (exitCode == 0)
                             {
                                 File outputSource = new File(App.directoryThreads + "T" + threadID + App.d + "summary.csv");
-                                File outputDestination = new File(App.directoryOutput + "U" + unitId + "_K" + cropCode + "_C" + cell5m + "_Y" + simYear + "_S" + s + "_" + runLabelYear + ".csv");
+                                // _WS = the entry's recorded water supply: a cell may carry one irrigated and
+                                // one rainfed entry of the same crop slot, which must not overwrite each other.
+                                File outputDestination = new File(App.directoryOutput + "U" + unitId + "_K" + cropCode + "_C" + cell5m + "_WS" + waterSupply + "_Y" + simYear + "_S" + s + "_" + runLabelYear + ".csv");
                                 outputDestination.setReadable(true, false);
                                 outputDestination.setExecutable(true, false);
                                 outputDestination.setWritable(true, false);
