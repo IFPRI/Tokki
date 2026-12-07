@@ -92,6 +92,39 @@ table (`irrigatedWaterTableDepth: -99`); `0` restores the old behaviour. Rice ke
 (not yet re-examined). Rainfed rows are unchanged. The US maize/soybean calibration was fitted with
 the old behaviour and must be re-checked; earlier runs with irrigated cells are affected.
 
+**Atmospheric CO2 by year (2026-12-05).** Every run used the first sowing year's CO2 for all
+years (a 1995-2025 run had ~361 ppm throughout), and `engine/static/CO2048.csv` was DSSAT's stock
+table, which follows a projection 24 ppm above the Mauna Loa record by 2025. Each season now gets
+its own year's annual mean, from a table rebuilt from NOAA monthly observations (to 2026-10, then
++2.63 ppm/yr) by `tokki/weather/co2_table.py`. Runs from before this date are flat-CO2.
+
+**Sowing-date scan settings (2026-12-05).** The scan thresholds can be set per crop slot in a
+config (`plantingScan:`, see `countries/defaults.yml`) and per crop entry in the unit-information
+table (`plantingScan` object; the entry wins over the config, which wins over the built-in values).
+A new optional pre-wetting test requires a set amount of rain since a start day before an onset
+counts. Brazilian soybean: 80 mm since 15 September, fitted to IMEA weekly sowing progress for Mato
+Grosso 2012-2025 (`countries/bra/analysis/sowing_fit.py`; the built-in rule sowed 24 days early).
+Per-entry settings are stamped by agro-ecological zone: `tokki.units.zones` classifies each cell
+from its own weather (thermal regime x length of growing period, GAEZ/HarvestChoice-style) and
+`tokki.units.planting_rules` applies `countries/<iso3>/planting-rules.yml` (output `<table>-pr`).
+
+**Brazilian soybean refit (2026-12-05).** With the CO2 fix and the new sowing rule, Brazilian
+soybean ran +21% above detrended official yields in 2005-19 (`bra-prelim-co2-sow`). The SBGRO
+MG 5-9 LFMAX in `countries/bra/calibration` were scaled x0.82 (fitted on the 12% calibration
+subset, 2005-19 only): full run `bra-prelim-s2` gives SB bias -0.1% (2005-19) and -13.6% (holdout
+2021-25), national anomaly r 0.80. Maize slots are unchanged.
+
+**How RDA scores tercile forecasts (confirmed 2026-12-07).** For year t, z = (yield − Olympic mean of
+the previous five years, i.e. their mean without the highest and lowest) / SD of the same five years;
+below if z < −0.43, above if z > +0.43, otherwise normal. No detrending inside the window; the model is
+scored against its own simulated baseline. Because the baseline sits about three years back, observed
+series that rise with technology land in "above" more often, while the model has no technology trend.
+`tokki.analysis.rda_tercile` implements the scoring and an optional trend for the simulated series
+(linear fit to the observed series using earlier years only). `obs_compare` reports `rda_hit`,
+`rda_hit_trend` and `rda_chance` (classes are unequal, so chance is not 1/3);
+`python -m tokki.analysis.rda_tercile <analysis-obs dir>` scores national, admin1 and admin levels;
+`forecast_pilot --obs-dir ... --obs-slot ...` writes the forecast call with the trend (`rda_trend`).
+
 **N rate field.** With `useRecommendedNitrogenFertilizerRateOverride: 1` (the default) the engine
 applies each crop's `nFertRateRec`; `nFertRateAct` is carried but never used.
 
