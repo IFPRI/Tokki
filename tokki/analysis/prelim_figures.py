@@ -30,8 +30,8 @@ RUNS = [
     ("USA-MZ", "usa/day5-mzsb", "MZ", "미국 옥수수", "USA maize"),
     ("USA-SB", "usa/day5-mzsb", "SB", "미국 콩", "USA soybean"),
     ("USA-WH", "usa/day5-wheat", "WH", "미국 밀", "USA wheat"),
-    ("BRA-MZ", "bra/day5-bra", "MZ_ALL", "브라질 옥수수(1·2기작)", "Brazil maize (both seasons)"),
-    ("BRA-SB", "bra/day5-bra", "SB", "브라질 콩", "Brazil soybean"),
+    ("BRA-MZ", "bra/bra-prelim-s2", "MZ_ALL", "브라질 옥수수(1·2기작)", "Brazil maize (both seasons)"),
+    ("BRA-SB", "bra/bra-prelim-s2", "SB", "브라질 콩", "Brazil soybean"),
     ("AUS-WH", "aus/day5-aus", "WH", "호주 밀", "Australia wheat"),
     ("ARG-MZ", "arg/day5-arg", "MZ_ALL", "아르헨티나 옥수수(전체)", "Argentina maize (all)"),
     ("ARG-SB", "arg/day5-arg", "SB_ALL", "아르헨티나 콩(전체)", "Argentina soybean (all)"),
@@ -39,8 +39,8 @@ RUNS = [
 ]
 # extra rows for the table only (season detail)
 TABLE_EXTRA = [
-    ("BRA-MZ1", "bra/day5-bra", "MZ", "브라질 옥수수 1기작", "Brazil maize, 1st season"),
-    ("BRA-MZ2", "bra/day5-bra", "MZ2", "브라질 옥수수 2기작(사프리냐)", "Brazil maize, safrinha"),
+    ("BRA-MZ1", "bra/bra-prelim-s2", "MZ", "브라질 옥수수 1기작", "Brazil maize, 1st season"),
+    ("BRA-MZ2", "bra/bra-prelim-s2", "MZ2", "브라질 옥수수 2기작(사프리냐)", "Brazil maize, safrinha"),
     ("ARG-SB1", "arg/day5-arg", "SB", "아르헨티나 콩 1작", "Argentina soybean, 1st crop"),
     ("ARG-SB2", "arg/day5-arg", "SB2", "아르헨티나 콩 2작", "Argentina soybean, 2nd crop"),
 ]
@@ -102,7 +102,7 @@ def national(out, lang):
         bias = pd.read_csv(_dir(run) / "summary.csv").set_index(["slot", "period"]).at[(slot, "calib"), "bias_pct"]
         ax.set_title(ko if lang == "ko" else en, fontsize=10, color=INK, loc="left")
         lab = "보정기간 편의" if lang == "ko" else "2005-19 bias"
-        ax.text(0.02, 0.04, f"{lab} {bias:+.0f}%", transform=ax.transAxes, fontsize=8, color=MUTED)
+        ax.text(0.02, 0.04, f"{lab} {int(round(bias)):+d}%".replace("+0%", "0%"), transform=ax.transAxes, fontsize=8, color=MUTED)
         ax.set_ylim(0, max(d.sim.max(), d.obs.max()) / 1000 * 1.15)
         ax.grid(axis="y", color=GRID, lw=0.6)
         ax.set_axisbelow(True)
@@ -148,9 +148,13 @@ def admin1(out, lang):
         y = len(labels) - 1 - i
         ax.scatter(g.bias.clip(-80, 80), np.full(len(g), y), s=12 + 600 * g.area / d.area.max(),
                    color=SIM_C, alpha=0.55, edgecolor="white", lw=0.8)
-        for _, r in g[g["name"].isin(LABELS.get(key, []))].iterrows():
-            ax.annotate(r["name"], (max(min(r.bias, 80), -80), y), xytext=(0, 9),
-                            textcoords="offset points", ha="center", fontsize=7.5, color=MUTED)
+        placed = []
+        for _, r in g[g["name"].isin(LABELS.get(key, []))].sort_values("bias").iterrows():
+            x = max(min(r.bias, 80), -80)
+            below = any(abs(x - p) < 5 for p in placed)   # neighbour label too close: put this one below
+            placed.append(x)
+            ax.annotate(r["name"], (x, y), xytext=(0, -15 if below else 9),
+                        textcoords="offset points", ha="center", fontsize=7.5, color=MUTED)
     ax.set_yticks(range(len(labels)), labels[::-1])
     ax.set_xlim(-85, 85)
     ax.set_xlabel("2005~2019년 수량 편의 (%, 모의/관측 - 1; 관측은 2020년 기술 수준)" if lang == "ko"

@@ -11,6 +11,7 @@ Building blocks for analysing an engine result
 | `metrics.py` | `skill(sim, obs)`: n, means, bias, MAE, RMSE, RRMSE %, r, R², OLS slope and intercept. `metrics_table()` gives skill per crop × year plus a pooled `ALL` row |
 | `figures.py` | Sim-vs-obs scatter, area-weighted time series, and a choropleth of mean bias per admin unit (pass in the boundaries) |
 | `maps.py` | Crop-area extent maps from a region's `unit-information*.jsonl`. Presets: `us-cornbelt`, `brazil-core`. `python -m tokki.analysis.maps --out <dir> [region ...]` |
+| `rda_tercile.py` | Tercile calls and hit rates as RDA scores them: z = (y − Olympic mean of the previous 5 years) / SD of those 5 years, cut points ±0.43, each series against its own baseline. Optional technology trend for the simulated series (observed trend fitted on earlier years only). `score()`, `classify_forecast()`; `python -m tokki.analysis.rda_tercile <analysis-obs dir>` writes `rda.csv` by slot, level (national, admin1, admin) and variant (raw, trend). `obs_compare` adds `rda_hit`, `rda_hit_trend`, `rda_chance` to `summary.csv`; `forecast_pilot --obs-dir` adds the `rda_trend` call to `summary.json` |
 
 Conventions:
 - The cell id is the digits of `SoilProfileID`, which is the global 5-arcmin

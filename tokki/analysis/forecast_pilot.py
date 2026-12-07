@@ -3,11 +3,17 @@
 
     python -m tokki.analysis.forecast_pilot --iso3 bra --runs 'pilot-m*' --mean-run pilot-mean \\
         --weather 2026-12-04_mt-pilot --season 2026 --out DIR [--cell 5172529] [--lang ko|en]
+        [--obs-dir runs/bra/<run>/analysis-obs-dt2020 --obs-slot SB [--obs-admin1 51]]
 
 Each member run simulates sowing years first..season on the same cells; history years are identical
 across members, so the historical distribution comes from the first member. Writes to DIR:
   outlook.csv              per member: area-weighted yield of the forecast season
-  summary.json             history mean/sd/terciles, forecast percentiles, tercile probabilities
+  summary.json             history mean/sd/terciles, forecast percentiles, tercile probabilities, and
+                           the RDA call (tokki.analysis.rda_tercile): "rda" against the Olympic mean and SD of
+                           the five previous simulated seasons; with --obs-dir also "rda_trend", the same with
+                           the observed technology trend (linear fit to the observed series of --obs-slot,
+                           national or --obs-admin1, years before the season only) added to the simulated
+                           seasons. This is how RDA scores the forecast, so rda_trend is the delivered call.
   fig_splice.png           one cell: cumulative rain and daily TMAX from sowing, coloured by tier
   fig_outlook.png          history (1995-) vs the forecast-season member distribution
 Results are unpublished (Internal Use): write DIR under the data root.
@@ -27,6 +33,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from tokki import paths  # noqa: E402
+from tokki.analysis import rda_tercile  # noqa: E402
 from tokki.weather.wth import read_wth_data  # noqa: E402
 
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
@@ -46,6 +53,37 @@ def season_yields(csv: Path) -> pd.DataFrame:
     return (g.w / g.Area_ha).rename("yield").reset_index()
 
 
+def harvest_offset(csv: Path) -> int:
+    """1 when the crop is mostly sown after day 180 (harvested the next calendar year), else 0."""
+    d = pd.read_csv(csv, usecols=["PDAT", "Area_ha"])
+    d = d[(d.PDAT > 0) & (d.Area_ha > 0)]
+    return int(np.average(d.PDAT % 1000, weights=d.Area_ha) > 180)
+
+
+def rda_calls(hist: pd.Series, fc: pd.Series, season: int, obs_dir=None, obs_slot=None, obs_admin1=None,
+              offset: int = 0) -> dict:
+    """RDA calls for the forecast members, without and (given observed statistics) with the trend."""
+    out = {"rda": rda_tercile.classify_forecast(hist, fc.values, season)}
+    if obs_dir:
+        lv = rda_tercile.load_levels(Path(obs_dir))
+        df = lv["admin1" if obs_admin1 else "national"]
+        df = df[df.slot == obs_slot]
+        if obs_admin1:
+            df = df[df.unit == str(obs_admin1)]
+        if df.empty:
+            raise SystemExit(f"no observed series for slot {obs_slot} / admin1 {obs_admin1} in {obs_dir}")
+        o = df.set_index("harvest_year").obs.sort_index()
+        o.index = o.index - offset                     # harvest year -> sowing year, as in the simulated series
+        r = rda_tercile.classify_forecast(hist, fc.values, season, rda_tercile.trend_adjuster(o))
+        h = o[o.index < season]
+        b, a = np.polyfit(h.index.values.astype(float), h.values.astype(float), 1)
+        r.update({"trend_pct_per_year": round(100 * b / (a + b * season), 2),
+                  "trend_obs_years": [int(h.index.min()) + offset, int(h.index.max()) + offset],
+                  "trend_source": f"{Path(obs_dir).name} {obs_slot} " + (f"admin1 {obs_admin1}" if obs_admin1 else "national")})
+        out["rda_trend"] = r
+    return out
+
+
 def _font(lang):
     if lang != "ko":
         return "DejaVu Sans"
@@ -63,7 +101,12 @@ def main(argv=None):
     ap.add_argument("--cell", type=int, help="cell for the splice figure (default: first)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--lang", default="ko", choices=["ko", "en"])
+    ap.add_argument("--obs-dir", help="analysis-obs directory (tokki.analysis.obs_compare) for the trend")
+    ap.add_argument("--obs-slot", help="observed slot in --obs-dir, e.g. SB")
+    ap.add_argument("--obs-admin1", help="admin1 id for a sub-national trend (default: national series)")
     a = ap.parse_args(argv)
+    if a.obs_dir and not a.obs_slot:
+        ap.error("--obs-dir needs --obs-slot")
     ko = a.lang == "ko"
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -91,6 +134,8 @@ def main(argv=None):
             "p_below": round(float((fc < t1).mean()), 2), "p_normal": round(float(((fc >= t1) & (fc <= t2)).mean()), 2),
             "p_above": round(float((fc > t2).mean()), 2),
             "forecast_vs_history_mean_pct": round(100 * (float(fc.median()) / float(hist.mean()) - 1), 1)}
+    summ.update(rda_calls(hist, fc, a.season, a.obs_dir, a.obs_slot, a.obs_admin1,
+                          harvest_offset(result_csv(runs[0]))))
     (out / "summary.json").write_text(json.dumps(summ, indent=1))
     print(json.dumps(summ, indent=1))
 
@@ -113,11 +158,18 @@ def main(argv=None):
     ax.set_axisbelow(True)
     ax.set_ylabel("수량 (t/ha, 건물중)" if ko else "Yield (t/ha, dry)")
     ax.set_xlabel("파종 연도" if ko else "Sowing year")
-    lab = (f"{a.season}/{(a.season + 1) % 100:02d} 전망: 하위 {summ['p_below']:.0%} · 평년 {summ['p_normal']:.0%} · "
+    lab = (f"{a.season}/{(a.season + 1) % 100:02d} 전망({hist.index.min()}~{hist.index.max()}년 3분위 기준): 하위 {summ['p_below']:.0%} · 평년 {summ['p_normal']:.0%} · "
            f"상위 {summ['p_above']:.0%} (멤버 {len(fc)}개)" if ko else
-           f"{a.season}/{(a.season + 1) % 100:02d} outlook: below {summ['p_below']:.0%} · normal "
+           f"{a.season}/{(a.season + 1) % 100:02d} outlook vs {hist.index.min()}-{hist.index.max()} terciles: below {summ['p_below']:.0%} · normal "
            f"{summ['p_normal']:.0%} · above {summ['p_above']:.0%} ({len(fc)} members)")
     ax.text(0.99, 0.04, lab, transform=ax.transAxes, ha="right", fontsize=9, color=INK)
+    rk = "rda_trend" if "rda_trend" in summ else "rda"
+    r = summ[rk]
+    lab2 = (f"RDA 판정{'(기술 추세 반영)' if rk == 'rda_trend' else ''}: 하위 {r['p_below']:.0%} · 평년 {r['p_normal']:.0%} · "
+            f"상위 {r['p_above']:.0%} (평년 범위 {r['normal_band'][0]:,}–{r['normal_band'][1]:,} kg/ha)" if ko else
+            f"RDA call{' (with technology trend)' if rk == 'rda_trend' else ''}: below {r['p_below']:.0%} · normal "
+            f"{r['p_normal']:.0%} · above {r['p_above']:.0%} (normal band {r['normal_band'][0]:,}–{r['normal_band'][1]:,} kg/ha)")
+    ax.text(0.99, 0.11, lab2, transform=ax.transAxes, ha="right", fontsize=9, color=INK)
     h = [plt.Line2D([], [], color=C_HIST, marker="o", ms=3.5, lw=1.2),
          plt.Line2D([], [], color=C_SEAS, marker="o", lw=0, ms=4), plt.Rectangle((0, 0), 1, 1, color=GRID)]
     ax.legend(h, ["과거 모의(관측 기상)", "전망 앙상블 멤버", "평년 범위(3분위 중간)"] if ko else
