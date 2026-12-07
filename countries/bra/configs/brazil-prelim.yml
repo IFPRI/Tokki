@@ -3,3 +3,12 @@
 extends: brazil.yml
 
 tableNameUnitInformation: unit-information-brazil-bra
+
+# Soybean sowing (2026-12-05): wait for 80 mm of rain since 15 September before the onset test
+# counts. Fitted to IMEA weekly sowing progress, Mato Grosso 2012-2025 (50%-sown date bias -2 d,
+# RMSE 6 d; the built-in rule sowed 24 d early). Applied to all states; fitted on MT only.
+# countries/bra/analysis/sowing_fit.py
+plantingScan:
+  SB:
+    preWetStartDoy: 258
+    preWetRainfallMm: 80

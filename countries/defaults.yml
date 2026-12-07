@@ -18,6 +18,14 @@ scenarioSwitch:
 plantingDateOptions:
   useFixedPlantingDate: 0
   fixedPlantingDate: 135
+# Sowing-date scan (engine ScanningPlantingDates). Built-in criteria per crop live in
+# PlantingScanCriteria/Utility; override any of them per crop slot, e.g.
+# plantingScan:
+#   SB:
+#     preWetStartDoy: 258     # accumulate rain from this day of year ...
+#     preWetRainfallMm: 80    # ... and require this much before an onset counts (0 = off, default)
+# Other keys: tminThreshold, onsetRainfallMm, onsetDays, drySpellMaxDays, falseStartDays,
+# dryDayMm, windowHalfDays. countries/bra/analysis/sowing_fit.py fits them to sowing progress.
 latBandSize: 1          # degrees latitude per band for phenology stratification
 useRecommendedNitrogenFertilizerRateOverride: 1   # 1: N rate = each crop's nFertRateRec; 0: the
                                                  # nitrogenFertilizerRates list. nFertRateAct is not read.

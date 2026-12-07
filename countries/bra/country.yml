@@ -14,7 +14,7 @@ paths:
   inputs: bra/inputs
   weather: bra/weather/1995-2025_bra-mzsb
   # Preliminary calibration (1차 보정, 2026-12): own MZCER (IB0173 G2, EBSL06 G3) and SBGRO
-  # (MG 5-9 LFMAX), used with the table_rules "bra" management. See docs/rda-study-area.md.
+  # (MG 5-9 LFMAX; x0.82 refit 2026-12-05 after the CO2 fix + sowing rule), used with the table_rules "bra" management. See docs/rda-study-area.md.
   calibration:
     - countries/usa/calibration
     - countries/bra/calibration

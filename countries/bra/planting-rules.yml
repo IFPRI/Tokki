@@ -1,0 +1,19 @@
+# Sowing-scan settings by agro-ecological zone (tokki.units.zones) and crop, stamped into the
+# unit-information table by:
+#   python -m tokki.units.zones bra unit-information-brazil-bra bra/weather/1995-2025_bra-mzsb
+#   python -m tokki.units.planting_rules bra unit-information-brazil-bra
+# First matching rule wins; entries no rule matches keep the config / built-in criteria.
+# PRELIMINARY (2026-12): only the MT fit exists; other zones and crops are not yet fitted.
+rules:
+  # Tropical soybean (Cerrado and its Amazon/Atlantic margins): farmers wait for the soil to be
+  # wetted. Fitted in MT (all TRP-SH) to IMEA weekly sowing 2012-2025: 50%-sown date bias -2 d,
+  # RMSE 6 d (built-in rule: -24 d). Carried over to the other tropical zones without a fit.
+  - name: tropical-soy-prewet
+    crop: [SB]
+    zone: ["TRP-*"]
+    settings:
+      preWetStartDoy: 258
+      preWetRainfallMm: 80
+    source: IMEA MT 2012-2025 (countries/bra/analysis/sowing_fit.py); data/bra/raw/imea_sowing
+  # Subtropical south (RS, SC, most of PR): sowing is set by temperature and the end of the
+  # winter crop, not by the rains, so no pre-wetting test. No rule: built-in criteria apply.

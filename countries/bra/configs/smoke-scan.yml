@@ -1,0 +1,11 @@
+# Brazil smoke test for sowing-scan settings (run by tests/run_smoke.sh as bra-scan).
+# Same 5 cells as smoke.yml; the table gives SB in 3 cells and MZ in 1 cell their own
+# plantingScan, and this config overrides MZ2 for every cell. Precedence: entry > config > built-in.
+extends: smoke.yml
+
+tableNameUnitInformation: unit-information-smoke-scan
+plantingScan:
+  MZ2:
+    windowHalfDays: 15
+  MZ:
+    onsetRainfallMm: 30   # overridden by the entry in the first cell

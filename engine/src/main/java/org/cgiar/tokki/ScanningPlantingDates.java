@@ -14,7 +14,13 @@ import java.util.concurrent.Callable;
 // ±windowHalfDays window around the median planting date, using:
 //   1. A minimum TMIN gate (crop-specific)
 //   2. An onset trigger  : cumulative rainfall over the next onsetDays days >= onsetRainfallMm
-//   3. A false-start check: no dry spell longer than drySpellMaxDays in the following 30 days
+//   3. A false-start check: no dry spell longer than drySpellMaxDays in the following
+//      falseStartDays days (a day is dry below dryDayMm)
+//   4. Optional pre-wetting test: rain since preWetStartDoy, up to the day before the
+//      candidate, must reach preWetRainfallMm. Farmers wait for the soil to be wetted, so in
+//      dry springs sowing moves later. Off unless the config sets plantingScan.<crop>.
+// Criteria: PlantingScanCriteria (built-in per crop; the config's plantingScan.<slot> and the
+// unit-information entry's own plantingScan override them, the entry winning).
 // Falls back to the maximum 5-day rainfall within the window when no onset passes all tests.
 public class ScanningPlantingDates implements Callable<Object[]>
 {
@@ -24,10 +30,19 @@ public class ScanningPlantingDates implements Callable<Object[]>
     int firstYear;
     int numberOfYears;
     final ConsoleProgress plantingScanProgress;
+    final java.util.Map<String, Object> entryScan;   // the crop entry's plantingScan, or null
 
     ScanningPlantingDates(int medianPlantingDate, String weatherFileName, String cropCode,
                           int firstYear, int numberOfYears, ConsoleProgress plantingScanProgress)
     {
+        this(medianPlantingDate, weatherFileName, cropCode, firstYear, numberOfYears, plantingScanProgress, null);
+    }
+
+    ScanningPlantingDates(int medianPlantingDate, String weatherFileName, String cropCode,
+                          int firstYear, int numberOfYears, ConsoleProgress plantingScanProgress,
+                          java.util.Map<String, Object> entryScan)
+    {
+        this.entryScan          = entryScan;
         this.medianPlantingDate = medianPlantingDate;
         this.weatherFileName    = weatherFileName;
         this.cropCode           = cropCode;
@@ -40,12 +55,7 @@ public class ScanningPlantingDates implements Callable<Object[]>
     public Object[] call()
     {
         // Crop-specific onset criteria
-        int[] criteria       = Utility.getPlantingDateCriteria(cropCode);
-        int tminThreshold    = criteria[0];   // °C
-        int onsetRainfallMm  = criteria[1];   // mm threshold over onsetDays
-        int onsetDays        = criteria[2];   // look-ahead window for onset trigger (days)
-        int drySpellMaxDays  = criteria[3];   // max consecutive dry days allowed in false-start check
-        int windowHalfDays   = criteria[4];   // ± days around median planting date
+        PlantingScanCriteria c = PlantingScanCriteria.forEntry(cropCode, App.plantingScan, entryScan);
 
         // Parse entire weather file into TreeMap<YYYYDDD, [rain, tmin]>
         // Key is the raw integer from column 1 (e.g. 2021135 for 2021 day 135).
@@ -91,9 +101,7 @@ public class ScanningPlantingDates implements Callable<Object[]>
 
         for (int yr = firstYear; yr < firstYear + numberOfYears; yr++)
         {
-            int ddd = findOnsetDate(yr, medianPlantingDate, windowHalfDays,
-                    tminThreshold, onsetRainfallMm, onsetDays, drySpellMaxDays,
-                    weatherByDay, allDays);
+            int ddd = findOnsetDate(yr, medianPlantingDate, c, weatherByDay, allDays);
             yearToPlantingDate.put(yr, ddd);
             if (App.verbose)
                 System.out.println("> " + keyPrefix + "_" + yr + " → planting DDD " + ddd);
@@ -109,11 +117,10 @@ public class ScanningPlantingDates implements Callable<Object[]>
     // Core algorithm
     // -------------------------------------------------------------------------
 
-    private int findOnsetDate(int year, int medianDDD, int windowHalfDays,
-                              int tminThreshold, int onsetRainfallMm, int onsetDays,
-                              int drySpellMaxDays,
+    private int findOnsetDate(int year, int medianDDD, PlantingScanCriteria c,
                               TreeMap<Integer, double[]> weatherByDay, List<Integer> allDays)
     {
+        int windowHalfDays = c.windowHalfDays();
         if (allDays.isEmpty()) return medianDDD;
 
         // Compute window bounds as indices into allDays
@@ -142,14 +149,26 @@ public class ScanningPlantingDates implements Callable<Object[]>
             double[] day     = weatherByDay.get(candidateKey);
 
             // 1. Temperature gate
-            if (day[1] < tminThreshold) continue;
+            if (day[1] < c.tminThreshold()) continue;
 
-            // 2. Onset trigger: cumulative rainfall over next onsetDays days
-            double onsetSum = sumRainfall(idx, onsetDays, allDays, weatherByDay);
-            if (onsetSum < onsetRainfallMm) continue;
+            // 2. Pre-wetting: rain since preWetStartDoy (this year, or last year when the
+            //    candidate falls before that day) up to the day before the candidate
+            if (c.preWetRainfallMm() > 0)
+            {
+                int doy = candidateKey % 1000;
+                int startKey = (doy >= c.preWetStartDoy() ? year : year - 1) * 1000 + c.preWetStartDoy();
+                double wet = 0;
+                for (double[] d : weatherByDay.subMap(startKey, true, candidateKey, false).values())
+                    wet += d[0];
+                if (wet < c.preWetRainfallMm() - 1e-6) continue;   // tolerance: sums of 0.1 mm values
+            }
 
-            // 3. False-start check: no dry spell > drySpellMaxDays in following 30 days
-            if (hasFalseStart(idx + 1, 30, drySpellMaxDays, allDays, weatherByDay)) continue;
+            // 3. Onset trigger: cumulative rainfall over next onsetDays days
+            double onsetSum = sumRainfall(idx, c.onsetDays(), allDays, weatherByDay);
+            if (onsetSum < c.onsetRainfallMm() - 1e-6) continue;
+
+            // 4. False-start check: no dry spell > drySpellMaxDays in the following falseStartDays days
+            if (hasFalseStart(idx + 1, c.falseStartDays(), c.drySpellMaxDays(), c.dryDayMm(), allDays, weatherByDay)) continue;
 
             // Valid onset found — return the DDD part of YYYYDDD
             return candidateKey % 1000;
@@ -189,9 +208,9 @@ public class ScanningPlantingDates implements Callable<Object[]>
     /**
      * Returns true if there is a dry spell longer than maxDrySpell consecutive days
      * within the next lookAheadDays entries starting at index startIdx.
-     * A day is considered dry when daily rainfall < 1 mm.
+     * A day is considered dry when daily rainfall < dryDayMm (1 mm by default).
      */
-    private boolean hasFalseStart(int startIdx, int lookAheadDays, int maxDrySpell,
+    private boolean hasFalseStart(int startIdx, int lookAheadDays, int maxDrySpell, double dryDayMm,
                                   List<Integer> allDays,
                                   TreeMap<Integer, double[]> weatherByDay)
     {
@@ -200,7 +219,7 @@ public class ScanningPlantingDates implements Callable<Object[]>
         for (int i = startIdx; i < end; i++)
         {
             double[] d = weatherByDay.get(allDays.get(i));
-            if (d != null && d[0] < 1.0)
+            if (d != null && d[0] < dryDayMm)
             {
                 consecutiveDry++;
                 if (consecutiveDry > maxDrySpell) return true;

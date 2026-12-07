@@ -539,7 +539,7 @@ public class Utility
 
     // List of Unit IDs — read from the JSONL table (one cell per line, crops
     // nested) and resolve each cell's soil profile from the country soil file by soilProfileId.
-    // Each returned Object[16] is one (cell, crop, cultivar) unit; the positional
+    // Each returned Object[17] is one (cell, crop, cultivar) unit; the positional
     // layout is unchanged from the previous CSV reader so downstream code is intact.
     @SuppressWarnings("unchecked")
     public static Object[] getUnitInfo(String tableName, String directoryInput, String soilFileName, int limitForDebugging)
@@ -635,7 +635,7 @@ public class Utility
                             String cultivarName = cultivarCodeAndName.substring(7);
 
                             // Putting all unit information in one object array
-                            Object[] o = new Object[16];
+                            Object[] o = new Object[17];
                             o[0]  = unitId;
                             o[1]  = cell5m;
                             o[2]  = x;
@@ -652,6 +652,7 @@ public class Utility
                             o[13] = waterSupply;
                             o[14] = plantingDensity;
                             o[15] = area;
+                            o[16] = crop.get("plantingScan");   // per-entry sowing-scan settings, or null
                             unitInfo.add(o);
                             counter++;
                         }
@@ -675,7 +676,10 @@ public class Utility
     // CO2
     public static TreeMap<Integer, Integer> getCO2History(String directoryInput)
     {
+        // Annual mean of the records for each year, rounded to whole ppm. (Until 2026-12 this kept
+        // the last record of each year, i.e. the December value, truncated.)
         TreeMap<Integer, Integer> co2History = new TreeMap<>();
+        TreeMap<Integer, double[]> sums = new TreeMap<>();
         try
         {
             try (Reader in = new FileReader(directoryInput + "CO2048.csv"))
@@ -685,16 +689,31 @@ public class Utility
                 for (CSVRecord record : records)
                 {
                     int y = Integer.parseInt(record.get("YEAR"));
-                    int c = (int)Double.parseDouble(record.get("CO2"));
-                    co2History.put(y,c);
+                    double[] a = sums.computeIfAbsent(y, k -> new double[2]);
+                    a[0] += Double.parseDouble(record.get("CO2"));
+                    a[1] += 1;
                 }
             }
+            for (var e : sums.entrySet())
+                co2History.put(e.getKey(), (int) Math.round(e.getValue()[0] / e.getValue()[1]));
         }
         catch (IOException e) 
         {
             System.err.println("> getCO2History: failed to read CO2048.csv (" + e + ")");
         }
         return co2History;
+    }
+
+    /**
+     * Atmospheric CO2 (ppm) for a simulation year. Years outside the table take the nearest
+     * year in it (the table runs 1958-2050).
+     */
+    public static int co2ForYear(TreeMap<Integer, Integer> co2History, int year)
+    {
+        Integer c = co2History.get(year);
+        if (c != null) return c;
+        var e = co2History.floorEntry(year);
+        return (e != null ? e : co2History.firstEntry()).getValue();
     }
 
     // File names

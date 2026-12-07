@@ -68,7 +68,19 @@
         "properties": {
           "code": {
             "type": "string",
-            "enum": ["MZ", "MZ2", "SB", "SB2", "WH", "BA", "SG", "RI", "FB", "CH", "TF"],
+            "enum": [
+              "MZ",
+              "MZ2",
+              "SB",
+              "SB2",
+              "WH",
+              "BA",
+              "SG",
+              "RI",
+              "FB",
+              "CH",
+              "TF"
+            ],
             "description": "Crop-slot code: the DSSAT two-character crop code, optionally followed by a season digit when the same crop is grown twice in one cell in one year. MZ2 is second-season maize: Brazilian safrinha, sown after the soybean harvest, or Argentine late-sown maize (ma\u00edz tard\u00edo). SB2 is second-season soybean sown after wheat (Argentine soja de segunda). The season digit keeps the two seasons separate in every Tokki key (planting dates, days-to-flowering, area join) and is stripped before the code reaches DSSAT. A cell must not list the same slot code twice. Extend this list when adding a crop the model supports."
           },
           "plantingDate": {
@@ -94,7 +106,10 @@
           },
           "waterSupply": {
             "type": "string",
-            "enum": ["R", "I"],
+            "enum": [
+              "R",
+              "I"
+            ],
             "description": "Dominant water regime: R = rainfed, I = irrigated."
           },
           "plantingDensity": {
@@ -105,7 +120,10 @@
           "cultivar": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["code", "name"],
+            "required": [
+              "code",
+              "name"
+            ],
             "description": "Optional explicit cultivar for this crop at this cell. When present the model runs exactly this cultivar; when absent it falls back to the latitude-matched maturity rule (Utility.cultivarsForCell). Assigned by the input generator so the file fully documents what was simulated.",
             "properties": {
               "code": {
@@ -118,9 +136,76 @@
                 "description": "Human-readable cultivar name (as it appears in the CUL); for provenance/readability."
               }
             }
+          },
+          "plantingScan": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "Optional sowing-date scan settings for this entry (engine PlantingScanCriteria). Each key overrides the config's plantingScan.<slot> value, which overrides the built-in crop value. Written by tokki.units.planting_rules (by agro-ecological zone, state and crop). The irrigated and rainfed entries of one slot in a cell must carry the same settings: sowing dates are keyed by cell and slot.",
+            "properties": {
+              "tminThreshold": {
+                "type": "integer",
+                "description": "Candidate day's TMIN must reach this (deg C).",
+                "minimum": -20,
+                "maximum": 40
+              },
+              "onsetRainfallMm": {
+                "type": "integer",
+                "description": "Rain over the candidate day and the following onsetDays-1 days (mm).",
+                "minimum": 0,
+                "maximum": 500
+              },
+              "onsetDays": {
+                "type": "integer",
+                "description": "Length of the onset window (days).",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "drySpellMaxDays": {
+                "type": "integer",
+                "description": "False start: a dry spell longer than this ...",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "falseStartDays": {
+                "type": "integer",
+                "description": "... within this many days after the candidate day.",
+                "minimum": 0,
+                "maximum": 120
+              },
+              "dryDayMm": {
+                "type": "number",
+                "description": "A day with less rain than this is dry (mm).",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "windowHalfDays": {
+                "type": "integer",
+                "description": "Scan +/- this many days around plantingDate.",
+                "minimum": 0,
+                "maximum": 120
+              },
+              "preWetStartDoy": {
+                "type": "integer",
+                "description": "Day of year from which rain is accumulated for the pre-wetting test.",
+                "minimum": 1,
+                "maximum": 366
+              },
+              "preWetRainfallMm": {
+                "type": "number",
+                "description": "Rain from preWetStartDoy up to the day before the candidate must reach this (mm); 0 = off.",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            }
           }
         }
       }
+    },
+    "zone": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "Optional agro-ecological zone label of the cell (tokki.units.zones), for provenance. Not read by the engine; planting_rules uses it to choose plantingScan settings."
     }
   }
 }

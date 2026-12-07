@@ -70,17 +70,10 @@ public class ThreadSeasonalRuns implements Callable<Integer>
                 for (Object n : App.nitrogenFertilizerRates)
                     nRates.add((Integer) n);
 
-            ArrayList<Integer> co2s = new ArrayList<>();
-            if (switchCO2Fertilization == 1)
-                for (Object c : App.atmosphericCO2Values)
-                    co2s.add((Integer) c);
-            else
-            {
-                int y = App.firstPlantingYear;
-                co2s.add(co2History.containsKey(y) ? co2History.get(y) : co2History.firstEntry().getValue());
-            }
+            // CO2 scenario: one run per configured value; otherwise one run with that year's CO2.
+            int nCO2 = switchCO2Fertilization == 1 ? App.atmosphericCO2Values.length : 1;
 
-            count += (long) nRates.size() * co2s.size() * numYears;
+            count += (long) nRates.size() * nCO2 * numYears;
         }
         return count;
     }
@@ -275,16 +268,16 @@ public class ThreadSeasonalRuns implements Callable<Integer>
                     for (Object n: App.nitrogenFertilizerRates)
                         nRates.add((Integer)n);
 
-                // CO2 values to use
+                // CO2 values to use. The CO2 scenario runs every configured value in every year;
+                // otherwise each simulation year gets its own observed/projected CO2, set in the
+                // year loop below (-1 here is the placeholder). Until 2026-12 every year used the
+                // first planting year's CO2.
                 ArrayList<Integer> CO2s = new ArrayList<>();
                 if (switchCO2Fertilization==1)
                     for (Object c: App.atmosphericCO2Values)
                         CO2s.add((Integer)c);
                 else
-                {
-                    int y = App.firstPlantingYear;
-                    CO2s.add(co2History.containsKey(y) ? co2History.get(y) : co2History.firstEntry().getValue());
-                }
+                    CO2s.add(-1);
 
                 // Preparing the combination of multiple N and CO2 values
                 ArrayList<Object> inputCombinations = new ArrayList<>();
@@ -299,12 +292,9 @@ public class ThreadSeasonalRuns implements Callable<Integer>
 
                     // Settings
                     int nRate = (Integer)i[0];
-                    int co2 = (Integer)i[1];
+                    int co2Fixed = (Integer)i[1];   // -1: by year
                     int manureRate = manureRates[switchManure];
                     int residueHarvestPct = residueHarvestPcts[switchResidue];
-
-                    // Treatment label
-                    String label = "W"+scn[0]+"F"+df000.format(nRate)+"C"+df000.format(co2);
 
                     // Water management and planting window
                     if (switchPlantingWindow==0)
@@ -363,7 +353,7 @@ public class ThreadSeasonalRuns implements Callable<Integer>
                     }
 
                     // Status label (year added below)
-                    runLabel = "W" + switchWaterManagement + "-F" + df000.format(nRate) + "-M" + switchManure + "-R" + switchResidue + "-" + pdateOption + "-" + pdensityOption + "-" + cropCode + cultivarCode + "-C" + df000.format(co2);
+                    runLabel = "W" + switchWaterManagement + "-F" + df000.format(nRate) + "-M" + switchManure + "-R" + switchResidue + "-" + pdateOption + "-" + pdensityOption + "-" + cropCode + cultivarCode;
 
                     // Year loop — run one DSSAT season per simulation year
                     // (weatherFileName already set at the top of call())
@@ -383,7 +373,10 @@ public class ThreadSeasonalRuns implements Callable<Integer>
                             dthForYear = yearToDtf.get(simYear)[1];
                         }
 
-                        String runLabelYear = runLabel + "-Y" + simYear;
+                        // CO2 and treatment labels for this year
+                        int co2 = co2Fixed >= 0 ? co2Fixed : Utility.co2ForYear(co2History, simYear);
+                        String label = "W"+scn[0]+"F"+df000.format(nRate)+"C"+df000.format(co2);
+                        String runLabelYear = runLabel + "-C" + df000.format(co2) + "-Y" + simYear;
                         try
                         {
                             SnxWriterSeasonalRuns.runningTreatmentPackages(o, waterManagement, nRate, manureRate, cultivarOption, dtfForYear, dthForYear, pdensityOption, residueHarvestPct, co2, weatherFileName, pdate, label, simYear);

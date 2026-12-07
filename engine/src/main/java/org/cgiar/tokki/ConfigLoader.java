@@ -132,6 +132,11 @@ public final class ConfigLoader
         int irrigatedWaterTableDepth = config.containsKey("irrigatedWaterTableDepth")
                 ? ((Number) config.get("irrigatedWaterTableDepth")).intValue() : -99;
 
+        // Sowing-date scan overrides per crop slot (see PlantingScanCriteria)
+        Map<String, Map<String, Object>> plantingScan = config.containsKey("plantingScan")
+                ? (Map<String, Map<String, Object>>) config.get("plantingScan")
+                : new LinkedHashMap<>();
+
         return new TokkiConfig(
                 tableNameUnitInformation,
                 countryCode,
@@ -152,7 +157,8 @@ public final class ConfigLoader
                 latBandSize,
                 rainfedWaterTableDepth,
                 irrigatedWaterTableDepth,
-                run
+                run,
+                plantingScan
         );
     }
 

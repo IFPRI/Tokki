@@ -87,6 +87,7 @@ public class App
     static int fixedPlantingDate = 135;
     static int latBandSize = 10;   // degrees latitude per phenology band
     static int rainfedWaterTableDepth = -99;   // cm, initial (managed) water table for rainfed runs; -99 = none
+    static java.util.Map<String, java.util.Map<String, Object>> plantingScan = new java.util.HashMap<>(); // sowing-scan overrides per crop slot
     static int irrigatedWaterTableDepth = -99; // cm, same for irrigated runs; -99 = none, 0 = half the rooting depth (legacy)
     static Object[] nitrogenFertilizerRates;
     static Object[] atmosphericCO2Values;
@@ -172,6 +173,9 @@ public class App
             latBandSize = cfg.latBandSize();
             rainfedWaterTableDepth = cfg.rainfedWaterTableDepth();
             irrigatedWaterTableDepth = cfg.irrigatedWaterTableDepth();
+            plantingScan = cfg.plantingScan();
+            for (String crop : plantingScan.keySet())
+                System.out.println("> Planting-date scan for " + crop + ": " + PlantingScanCriteria.forCrop(crop, plantingScan));
 
         }
         catch (IOException e)
@@ -593,9 +597,13 @@ public class App
                     String weatherFileName = String.valueOf(cell5m) + ".WTH";
                     int medianPlantingDate = (Integer) o[7];
                     String cropCode = (String) o[8];
+                    @SuppressWarnings("unchecked")
+                    java.util.Map<String, Object> entryScan = (java.util.Map<String, Object>) o[16];
 
-                    // Scanning planting dates (per year)
-                    Future<Object[]> future = executor.submit(new ScanningPlantingDates(medianPlantingDate, weatherFileName, cropCode, firstPlantingYear, numberOfYears, plantingScanProgress));
+                    // Scanning planting dates (per year). Results are keyed by cell and crop
+                    // slot, so the irrigated and rainfed entries of one slot must carry the same
+                    // plantingScan settings (tokki.units.planting_rules guarantees it).
+                    Future<Object[]> future = executor.submit(new ScanningPlantingDates(medianPlantingDate, weatherFileName, cropCode, firstPlantingYear, numberOfYears, plantingScanProgress, entryScan));
                     list.add(future);
                 }
 
@@ -702,9 +710,7 @@ public class App
                         if (looked > 0) pd = looked;
                     }
 
-                    int co2 = co2History.containsKey(simYear)
-                            ? co2History.get(simYear)
-                            : co2History.firstEntry().getValue();
+                    int co2 = Utility.co2ForYear(co2History, simYear);
 
                     Future<Integer> future = executor.submit(
                             new ThreadFloweringRuns(o, weatherFileName, pd,
