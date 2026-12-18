@@ -15,10 +15,12 @@ declare -A CFG=( [usa]=countries/usa/configs/smoke.yml
                  [bra]=countries/bra/configs/smoke.yml
                  [bra-scan]=countries/bra/configs/smoke-scan.yml
                  [bol]=countries/bol/configs/smoke.yml
+                 [bol-rice]=countries/bol/configs/smoke-rice.yml
+                 [bol-rice-paddy]=countries/bol/configs/smoke-rice-paddy.yml
                  [arg]=countries/arg/configs/smoke.yml
                  [aus]=countries/aus/configs/smoke.yml
                  [ukr]=countries/ukr/configs/smoke.yml )
-NAMES=("$@"); [[ ${#NAMES[@]} -eq 0 ]] && NAMES=(usa usa-slot usa-split usa-wheat usa-wheat-1999 bra bra-scan bol arg aus ukr)
+NAMES=("$@"); [[ ${#NAMES[@]} -eq 0 ]] && NAMES=(usa usa-slot usa-split usa-wheat usa-wheat-1999 bra bra-scan bol bol-rice bol-rice-paddy arg aus ukr)
 bin/tokki build >/dev/null || exit 1
 fail=0; mkdir -p runs/_smoke/logs
 for n in "${NAMES[@]}"; do

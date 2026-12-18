@@ -131,6 +131,13 @@ public final class ConfigLoader
                 ? ((Number) config.get("rainfedWaterTableDepth")).intValue() : -99;
         int irrigatedWaterTableDepth = config.containsKey("irrigatedWaterTableDepth")
                 ? ((Number) config.get("irrigatedWaterTableDepth")).intValue() : -99;
+        // Rice system: "paddy" (default: transplanted, bunded, flooded) or "upland" (dry-seeded,
+        // unbunded, rain-fed unless the entry is irrigated). CERES-Rice treats an unbunded field
+        // as upland, where drought stress applies.
+        String riceSystem = config.containsKey("riceSystem") ? String.valueOf(config.get("riceSystem")) : "paddy";
+        if (!riceSystem.equals("paddy") && !riceSystem.equals("upland"))
+            throw new IllegalArgumentException("riceSystem must be paddy or upland, got: " + riceSystem);
+        boolean riceUpland = riceSystem.equals("upland");
 
         // Sowing-date scan overrides per crop slot (see PlantingScanCriteria)
         Map<String, Map<String, Object>> plantingScan = config.containsKey("plantingScan")
@@ -157,6 +164,7 @@ public final class ConfigLoader
                 latBandSize,
                 rainfedWaterTableDepth,
                 irrigatedWaterTableDepth,
+                riceUpland,
                 run,
                 plantingScan
         );

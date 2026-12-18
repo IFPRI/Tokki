@@ -88,6 +88,7 @@ public class App
     static int latBandSize = 10;   // degrees latitude per phenology band
     static int rainfedWaterTableDepth = -99;   // cm, initial (managed) water table for rainfed runs; -99 = none
     static java.util.Map<String, java.util.Map<String, Object>> plantingScan = new java.util.HashMap<>(); // sowing-scan overrides per crop slot
+    static boolean riceUpland = false;   // config riceSystem: upland
     static int irrigatedWaterTableDepth = -99; // cm, same for irrigated runs; -99 = none, 0 = half the rooting depth (legacy)
     static Object[] nitrogenFertilizerRates;
     static Object[] atmosphericCO2Values;
@@ -173,6 +174,8 @@ public class App
             latBandSize = cfg.latBandSize();
             rainfedWaterTableDepth = cfg.rainfedWaterTableDepth();
             irrigatedWaterTableDepth = cfg.irrigatedWaterTableDepth();
+            riceUpland = cfg.riceUpland();
+            if (riceUpland) System.out.println("> Rice system: upland (dry-seeded, unbunded)");
             plantingScan = cfg.plantingScan();
             for (String crop : plantingScan.keySet())
                 System.out.println("> Planting-date scan for " + crop + ": " + PlantingScanCriteria.forCrop(crop, plantingScan));

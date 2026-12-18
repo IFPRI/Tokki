@@ -63,6 +63,9 @@ public class SnxWriterSeasonalRuns
 
         // Boolean switches
         boolean isRice = cropCode.equals("RI");
+        // Paddy = transplanted, bunded, flooded (the default). Upland rice (config riceSystem:
+        // upland) is written like the other drilled crops: no bund, puddling or flood records.
+        boolean isPaddy = isRice && !App.riceUpland;
         boolean isWheat = cropCode.equals("WH");
         boolean isIrrigated = waterManagement.equals("I");
 
@@ -73,7 +76,7 @@ public class SnxWriterSeasonalRuns
 @N R O C TNAME.................... CU FL SA IC MP MI MF MR MC MT ME MH SM
 """;
         String mi = "0", mf = "0", mr = "0", mh = "0";
-        if (isIrrigated || isRice) mi = "2";
+        if (isIrrigated || isPaddy) mi = "2";
         if (nRate>0) mf = "1";
         if (manureRate>0) mr = "1";
         if (residueHarvestPct<100 || isWheat) mh = "1";
@@ -139,8 +142,10 @@ $BATCH(SEQUENCE)
         else
             plantingDensity = dfDDD.format((int)cultivarOption[4]);   // DH = high = full recorded
 
-        // Rice vs non-rice
-        if (isRice)
+        // Paddy rice vs upland rice vs other crops
+        if (isRice && !isPaddy)
+            snxSectionPlantingDetails.append(dfTT.format(tn)).append(" ").append(yy).append(pdt).append("   -99   ").append(plantingDensity).append("   ").append(plantingDensity).append("     S     R    25     0     3   -99   -99   -99   -99     0                        -99\n");
+        else if (isPaddy)
             snxSectionPlantingDetails.append(dfTT.format(tn)).append(" ").append(yy).append(pdt).append("   -99   ").append(plantingDensity).append("   ").append(plantingDensity).append("     T     H    20     0     2     0    23    25     3     0                        -99\n");
         else
             snxSectionPlantingDetails.append(dfTT.format(tn)).append(" ").append(yy).append(pdt).append("   -99   ").append(plantingDensity).append("   ").append(plantingDensity).append("     S     R    61     0     7   -99   -99   -99   -99     0                        -99\n");
@@ -148,7 +153,7 @@ $BATCH(SEQUENCE)
         // Irrigation
         if (!irrigationSectionWritten)
         {
-            if (isRice)
+            if (isPaddy)
             {
                 if (daysToFlowering>10)
                 {
@@ -244,13 +249,13 @@ $BATCH(SEQUENCE)
         // rooting depth, the pre-2026-12 behaviour). DSSAT gives a managed table unlimited lateral
         // inflow: it drained 6,000-24,000 mm a season and leached N, so irrigated < rainfed yields.
         // Rice (paddy) keeps the half-rooting-depth table: not re-examined yet.
-        String icwd = (App.irrigatedWaterTableDepth == 0 || isRice) ? dfDDD.format(soilRootingDepth/2)
+        String icwd = (App.irrigatedWaterTableDepth == 0 || isPaddy) ? dfDDD.format(soilRootingDepth/2)
                 : App.irrigatedWaterTableDepth > 0 ? dfDDD.format(Math.min(App.irrigatedWaterTableDepth, 999)) : "-99";
         // rainfed: no water table unless the config sets rainfedWaterTableDepth (cm, 1-999)
         String icwdRainfed = App.rainfedWaterTableDepth > 0
                 ? String.format("%5d", Math.min(App.rainfedWaterTableDepth, 999)) : "  -99";
         String snxSectionInitialConditions = "\n*INITIAL CONDITIONS\n";
-        if (isIrrigated || isRice)
+        if (isIrrigated || isPaddy)
         {
             snxSectionInitialConditions += """
                     @C   PCR ICDAT  ICRT  ICND  ICRN  ICRE  ICWD ICRES ICREN ICREP ICRIP ICRID ICNAME
@@ -300,7 +305,7 @@ $BATCH(SEQUENCE)
 """.formatted(yy);
 
         // Simulation controls
-        String irrig = "D";  if (isRice)  irrig = "R";
+        String irrig = "D";  if (isPaddy)  irrig = "R";
         String harvs = "M";  if (isWheat) harvs = "R";
         String nyers = "01";  // one season per DSSAT call; year loop is in ThreadSeasonalRuns
         String snxSectionSimulationControls = """

@@ -35,10 +35,12 @@ _cache = {}   # cropCode -> {maturity index: (code, name)}
 
 
 def _model_name_version(code):
-    if code in ("BA", "MZ", "SG", "WH"):
+    if code in ("BA", "MZ", "SG", "WH", "RI"):
         return "CER048"
-    if code in ("SB", "FB", "CH"):
+    if code in ("SB", "FB", "CH", "QU"):
         return "GRO048"
+    if code == "PT":
+        return "SUB048"
     if code == "TF":
         return "APS048"
     return "048"

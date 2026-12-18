@@ -374,8 +374,9 @@ public class Utility
         String version = "048";
         String model = switch (dssatCropCode(cropCode) != null ? dssatCropCode(cropCode) : "") 
         {
-            case "BA", "MZ", "SG", "WH" -> "CER";
-            case "SB", "FB", "CH" -> "GRO";
+            case "BA", "MZ", "SG", "WH", "RI" -> "CER";
+            case "SB", "FB", "CH", "QU" -> "GRO";
+            case "PT" -> "SUB";
             case "TF" -> "APS";
             default -> "";
         };

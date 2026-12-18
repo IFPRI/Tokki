@@ -1,0 +1,13 @@
+# 2-cell Bolivia rice smoke test (tests/fixtures/bol-rice): Santa Cruz rainfed rice cells,
+# riceSystem: upland, NASA POWER weather 2015-2017, SoilGrids soils. Run by tests/run_smoke.sh.
+extends: ../country.yml
+
+tableNameUnitInformation: unit-information-smoke-rice
+riceSystem: upland
+numberOfThreads: 4
+firstPlantingYear: 2015
+numberOfYears: 2
+paths:
+  inputs: repo:tests/fixtures/bol-rice
+  weather: repo:tests/fixtures/bol-rice/weather
+  runsRoot: repo:runs/_smoke

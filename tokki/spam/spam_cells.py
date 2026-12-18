@@ -34,7 +34,7 @@ import sys
 
 csv.field_size_limit(10_000_000)
 
-SPAM_STEMS = {"MZ": "maiz", "SB": "soyb", "WH": "whea"}
+SPAM_STEMS = {"MZ": "maiz", "SB": "soyb", "WH": "whea", "RI": "rice", "SG": "sorg", "PT": "pota"}
 CROPS = {"MZ": "maiz", "SB": "soyb"}   # default selection (set from --crops in main)
 
 # Column names moved between SPAM releases, so every field is resolved by trying a

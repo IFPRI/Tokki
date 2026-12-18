@@ -73,7 +73,9 @@ public class SnxWriterFloweringRuns
 *PLANTING DETAILS
 @P PDATE EDATE  PPOP  PPOE  PLME  PLDS  PLRS  PLRD  PLDP  PLWT  PAGE  PENV  PLPH  SPRL                        PLNAME
 """);
-        if (isRice)
+        if (isRice && App.riceUpland)
+            snxSectionPlantingDetails.append(dfTT.format(1)).append(" ").append(yy).append(dfDDD.format(pd)).append("   -99   ").append(plantingDensity).append("   ").append(plantingDensity).append("     S     R    25     0     3   -99   -99   -99   -99     0                        -99\n");
+        else if (isRice)
             snxSectionPlantingDetails.append(dfTT.format(1)).append(" ").append(yy).append(dfDDD.format(pd)).append("   -99   ").append(plantingDensity).append("   ").append(plantingDensity).append("     T     H    20     0     2     0    23    25     3     0                        -99\n");
         else
             snxSectionPlantingDetails.append(dfTT.format(1)).append(" ").append(yy).append(dfDDD.format(pd)).append("   -99   ").append(plantingDensity).append("   ").append(plantingDensity).append("     S     R    61     0     7   -99   -99   -99   -99     0                        -99\n");

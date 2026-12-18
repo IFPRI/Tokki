@@ -31,6 +31,8 @@ useRecommendedNitrogenFertilizerRateOverride: 1   # 1: N rate = each crop's nFer
                                                  # nitrogenFertilizerRates list. nFertRateAct is not read.
 irrigatedWaterTableDepth: -99   # cm; -99 none (default since 2026-12-03), 0 = half the rooting depth (old)
 rainfedWaterTableDepth: -99     # cm; -99 none
+riceSystem: paddy      # paddy: transplanted, bunded, flooded (also rainfed entries);
+                       # upland: dry-seeded in 25 cm rows, no bund or flood (CERES-Rice upland)
 useRecordedWaterSupplyOverride: 1
 nitrogenFertilizerRates:
  - 30
